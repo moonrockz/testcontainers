@@ -1,0 +1,10 @@
+members = [
+  ".",
+  "./pkgs/testcontainers",
+  "./pkgs/testcontainers-postgres",
+  "./pkgs/testcontainers-mysql",
+  "./pkgs/testcontainers-kafka",
+  "./pkgs/testcontainers-s3",
+  "./pkgs/testcontainers-nginx",
+  "./pkgs/testcontainers-spark",
+]

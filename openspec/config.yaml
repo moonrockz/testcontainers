@@ -1,0 +1,38 @@
+schema: mission-control
+githubCopilot:
+  cloudAgent: true
+
+context: |
+  Follow AGENTS.md for repository conventions, toolchain, testing and Beads tracking.
+  moonrockz/testcontainers brings Testcontainers (https://testcontainers.com) to MoonBit:
+  throwaway Docker containers for integration tests. The core module talks to the Docker
+  Engine API, starts containers from requests, waits until they are ready and removes them.
+  One module for each container (postgres, mysql, kafka, s3, nginx, spark) gives typed
+  configuration and connection details.
+  Follow the conventions that other Testcontainers languages share where they apply:
+  the Ryuk resource reaper, the org.testcontainers labels, DOCKER_HOST and
+  TESTCONTAINERS_* environment variables, and wait strategies.
+  Keep a functional core with an imperative shell. Requests, wait strategies, Engine API
+  messages and connection details are pure and build on wasm, wasm-gc, js and native.
+  Only the runtime packages that do I/O against Docker can limit their targets, with
+  a comment in moon.pkg that gives the reason.
+  Public values are immutable. All published modules share the version in the root moon.mod.
+  OpenSpec holds requirements and design. Beads (bd) tracks implementation work and status.
+  Write all artifacts in ASD-STE100 Simplified Technical English.
+
+rules:
+  proposal:
+    - State what is out of scope.
+    - Name each published module and package that the change affects.
+  specs:
+    - Write each requirement in EARS form, with SHALL in upper case.
+    - Describe observable behavior with concrete scenarios, including the failure cases
+      when Docker is not available, an image cannot be pulled or a container is not ready in time.
+  design:
+    - Compare behavior with testcontainers-java and testcontainers-go where it applies,
+      and record each deliberate difference.
+  tasks:
+    - Group tasks into story-sized units. Each group names its Beads issue ID once one exists.
+    - Put acceptance tests in tests/<area>-acceptance/ and property laws in tests/<area>-laws/.
+    - Include focused tests on all four targets for pure packages, mise run format,
+      mise run lint and mise run validate.
