@@ -5,7 +5,7 @@
 Beads: `testcontainers-3td.1`
 
 - [x] 1.1 Add the unpublished module `tests` (`moonrockz/testcontainers-tests`) to `moon.work` with `moonrockz/moonspec` and `moonrockz/expect`, and verify `mise run validate:packages` passes.
-- [ ] 1.2 Add the mise task `test:docker`, which runs the native acceptance packages under `tests/`, and the CI job `docker` on `ubuntu-latest` with `TESTCONTAINERS_REQUIRE_DOCKER=true`; add the job to `ci-ok` and verify the job runs on a pull request.
+- [x] 1.2 Add the mise task `test:docker`, which runs the native acceptance packages under `tests/`, and the CI job `docker` on `ubuntu-latest` with `TESTCONTAINERS_REQUIRE_DOCKER=true`; add the job to `ci-ok` and verify the job runs on a pull request.
 
 ## 2. Domain types and container requests
 
@@ -54,7 +54,7 @@ Beads: `testcontainers-3td.7`
 
 - [x] 7.1 Add `Session` with the identifier, the labels and `with_session`, and verify the "Session labels" and "Two sessions" scenarios.
 - [x] 7.2 Add the Ryuk start, the filter registration and the settings from the environment, and verify the "Reaper registered", "Reaper disabled" and "No acknowledgement" scenarios.
-- [ ] 7.3 Add a native test that starts a child process with a session, kills it, and checks that Ryuk removes its container, and verify it passes in the `docker` CI job.
+- [x] 7.3 Add a native test that starts a child process with a session, kills it, and checks that Ryuk removes its container, and verify it passes in the `docker` CI job.
 - [x] 7.4 Add `Network` and network attachments with aliases, and verify the "Reach by alias" and "Network removed" scenarios.
 
 ## 8. Shared module checks
@@ -116,7 +116,7 @@ Beads: `testcontainers-3td.14`
 
 Beads: `testcontainers-3td.15`
 
-- [ ] 15.1 Run `mise run check` and `mise run test:docker` on Linux and macOS with Docker, and verify `docker ps -a --filter label=org.testcontainers` lists nothing after the runs.
+- [x] 15.1 Run `mise run check` and `mise run test:docker` on Linux and macOS with Docker, and verify `docker ps -a --filter label=org.testcontainers` lists nothing after the runs.
 - [x] 15.2 Update the root README status and module table, and verify `mise run validate` and `mise run openspec:validate` pass.
 
 ## Workflow follow-up
