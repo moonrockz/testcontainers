@@ -20,21 +20,22 @@ test "repository name rules" {
 ///|
 test "admin password rule" {
   let short : Result[
-    @openartifact.OpenArtifactRequest,
+    @openartifact.AdminPassword,
     @openartifact.OpenArtifactSettingError,
-  ] = Ok(@openartifact.OpenArtifactRequest().with_admin_password("short-pass1")) catch {
-    e => Err(e)
-  }
+  ] = Ok(@openartifact.AdminPassword("short-pass1")) catch { e => Err(e) }
   assert_eq(short, Err(AdminPasswordTooShort(11)))
-  let request = @openartifact.OpenArtifactRequest().with_admin_password(
-    "correct-horse-battery",
-  )
-  assert_eq(request.admin_password(), "correct-horse-battery")
   assert_eq(
-    @openartifact.OpenArtifactRequest().admin_password(),
+    @openartifact.AdminPassword("twelve-chars").to_string(),
+    "twelve-chars",
+  )
+  let request = @openartifact.OpenArtifactRequest().with_admin_password(
+    @openartifact.AdminPassword("correct-horse-battery"),
+  )
+  assert_eq(request.admin_password().to_string(), "correct-horse-battery")
+  assert_eq(
+    @openartifact.OpenArtifactRequest().admin_password().to_string(),
     @openartifact.default_admin_password,
   )
-  assert_true(@openartifact.default_admin_password.length() >= 12)
 }
 
 ///|
@@ -109,8 +110,10 @@ test "login session from Set-Cookie headers" {
 ///|
 test "request bodies" {
   assert_eq(
-    @utf8.decode_lossy(@openartifact.login_body("pw")),
-    "{\"username\":\"admin\",\"password\":\"pw\"}",
+    @utf8.decode_lossy(
+      @openartifact.login_body(@openartifact.AdminPassword("long-password")),
+    ),
+    "{\"username\":\"admin\",\"password\":\"long-password\"}",
   )
   assert_eq(
     @utf8.decode_lossy(
@@ -155,20 +158,45 @@ test "answers" {
 
 ///|
 test "connection URLs" {
-  let connection : @openartifact.OpenArtifactConnection = {
-    host: "localhost",
-    port: 49600,
-    admin_user: "admin",
-    admin_password: "openartifact-test-admin",
-    access_token: "oa_abc",
-    repositories: ["libs"],
-  }
+  let libs = @openartifact.RepositoryName("libs")
+  let connection = @openartifact.OpenArtifactConnection(
+    "localhost",
+    49600,
+    @openartifact.AdminPassword("openartifact-test-admin"),
+    "oa_abc",
+    [libs],
+  )
   assert_eq(connection.base_url(), "http://localhost:49600")
+  assert_eq(connection.admin_user(), "admin")
+  assert_eq(connection.access_token(), "oa_abc")
   assert_eq(
-    connection.repository_url("libs"),
+    connection.repository_url(libs),
     "http://localhost:49600/repos/libs/",
   )
   assert_eq(connection.repository_urls(), [
-    ("libs", "http://localhost:49600/repos/libs/"),
+    (libs, "http://localhost:49600/repos/libs/"),
   ])
+}
+
+///|
+test "connection rules" {
+  let password = @openartifact.AdminPassword("openartifact-test-admin")
+  for port in [0, 65536] {
+    let result : Result[
+      @openartifact.OpenArtifactConnection,
+      @openartifact.OpenArtifactSettingError,
+    ] = Ok(
+      @openartifact.OpenArtifactConnection("localhost", port, password, "t", []),
+    ) catch {
+      e => Err(e)
+    }
+    assert_eq(result, Err(InvalidPort(port)), msg=port.to_string())
+  }
+  // The connection copies the repositories, so a later change to the caller's array does not change it.
+  let names = [@openartifact.RepositoryName("libs")]
+  let connection = @openartifact.OpenArtifactConnection(
+    "localhost", 65535, password, "t", names,
+  )
+  names.push(@openartifact.RepositoryName("web"))
+  assert_eq(connection.repositories().length(), 1)
 }

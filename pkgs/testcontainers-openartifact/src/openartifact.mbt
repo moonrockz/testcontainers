@@ -44,6 +44,31 @@ pub(all) suberror OpenArtifactSettingError {
   InvalidRepositoryName(String)
   /// `to_container_request` got another number of random bytes than `key_bytes`.
   WrongKeyBytes(Int32)
+  /// The port of a connection is not 1 to 65535.
+  InvalidPort(Int32)
+}
+
+///|
+/// The password of the user `admin`: at least 12 characters, as the server requires.
+#derive(Eq, Debug)
+struct AdminPassword {
+  text : String
+}
+
+///|
+/// Raises `AdminPasswordTooShort` for a password of fewer than 12 characters.
+pub fn AdminPassword::AdminPassword(
+  text : String,
+) -> AdminPassword raise OpenArtifactSettingError {
+  if text.length() < min_admin_password_length {
+    raise AdminPasswordTooShort(text.length())
+  }
+  { text, }
+}
+
+///|
+pub fn AdminPassword::to_string(self : AdminPassword) -> String {
+  self.text
 }
 
 ///|
@@ -154,7 +179,7 @@ pub impl Show for RepositoryFormat with fn output(self, logger) {
 #derive(Eq, Debug)
 struct OpenArtifactRequest {
   image : @tc.ImageReference
-  admin_password : String
+  admin_password : AdminPassword
   repositories : Array[(RepositoryName, RepositoryFormat)]
 }
 
@@ -165,7 +190,9 @@ pub fn OpenArtifactRequest::OpenArtifactRequest() -> OpenArtifactRequest {
     image: @tc.ImageReference(default_image) catch {
       _ => panic()
     },
-    admin_password: default_admin_password,
+    admin_password: AdminPassword(default_admin_password) catch {
+      _ => panic()
+    },
     repositories: [],
   }
 }
@@ -179,15 +206,12 @@ pub fn OpenArtifactRequest::with_image(
 }
 
 ///|
-/// Sets the password of the user `admin`. It must have at least 12 characters.
+/// Sets the password of the user `admin`.
 pub fn OpenArtifactRequest::with_admin_password(
   self : OpenArtifactRequest,
-  password : String,
-) -> OpenArtifactRequest raise OpenArtifactSettingError {
-  if password.length() < min_admin_password_length {
-    raise AdminPasswordTooShort(password.length())
-  }
-  { ..self, admin_password: password, }
+  admin_password : AdminPassword,
+) -> OpenArtifactRequest {
+  { ..self, admin_password, }
 }
 
 ///|
@@ -213,7 +237,7 @@ pub fn OpenArtifactRequest::image(
 ///|
 pub fn OpenArtifactRequest::admin_password(
   self : OpenArtifactRequest,
-) -> String {
+) -> AdminPassword {
   self.admin_password
 }
 
@@ -275,7 +299,7 @@ pub fn OpenArtifactRequest::environment(
     ("STORAGE_PATH", "/tmp/openartifact/artifacts"),
     ("OPENARTIFACT_SECRET_KEY", hex(keys[0:32])),
     ("AUTH_HMAC_KEY", hex(keys[32:64])),
-    ("OPENARTIFACT_BOOTSTRAP_ADMIN_PASSWORD", self.admin_password),
+    ("OPENARTIFACT_BOOTSTRAP_ADMIN_PASSWORD", self.admin_password.to_string()),
   ]
 }
 
@@ -364,10 +388,10 @@ pub fn LoginSession::headers(self : LoginSession) -> Array[(String, String)] {
 
 ///|
 /// The body of `POST /api/v1/auth/login`.
-pub fn login_body(password : String) -> Bytes {
+pub fn login_body(password : AdminPassword) -> Bytes {
   let body : Json = {
     "username": Json::string(admin_user),
-    "password": Json::string(password),
+    "password": Json::string(password.to_string()),
   }
   @utf8.encode(body.stringify())
 }
@@ -441,17 +465,78 @@ pub fn check_repository_created(
 }
 
 ///|
-/// What a test needs to use a running server.
+/// What a test needs to use a running server. The fields are private: make a value with
+/// `OpenArtifactConnection(host, port, admin_password, access_token, repositories)`.
 #derive(Eq, Debug)
-pub(all) struct OpenArtifactConnection {
+struct OpenArtifactConnection {
   host : String
   port : Int32
-  admin_user : String
-  admin_password : String
-  /// An access token of the admin user, for `Authorization: Bearer <token>`.
+  admin_password : AdminPassword
   access_token : String
-  /// The names of the initial repositories.
-  repositories : Array[String]
+  repositories : Array[RepositoryName]
+}
+
+///|
+/// A connection to the server at `host` on the mapped `port`. `repositories` are the initial repositories,
+/// in the order of the request. Raises `InvalidPort` when `port` is not 1 to 65535.
+pub fn OpenArtifactConnection::OpenArtifactConnection(
+  host : String,
+  port : Int32,
+  admin_password : AdminPassword,
+  access_token : String,
+  repositories : ArrayView[RepositoryName],
+) -> OpenArtifactConnection raise OpenArtifactSettingError {
+  if port < 1 || port > 65535 {
+    raise InvalidPort(port)
+  }
+  {
+    host,
+    port,
+    admin_password,
+    access_token,
+    repositories: repositories.to_owned(),
+  }
+}
+
+///|
+/// The host of the mapped port.
+pub fn OpenArtifactConnection::host(self : OpenArtifactConnection) -> String {
+  self.host
+}
+
+///|
+/// The mapped port of `8080/tcp`.
+pub fn OpenArtifactConnection::port(self : OpenArtifactConnection) -> Int32 {
+  self.port
+}
+
+///|
+/// The admin user, `admin`.
+pub fn OpenArtifactConnection::admin_user(_ : OpenArtifactConnection) -> String {
+  admin_user
+}
+
+///|
+pub fn OpenArtifactConnection::admin_password(
+  self : OpenArtifactConnection,
+) -> AdminPassword {
+  self.admin_password
+}
+
+///|
+/// An access token of the admin user, for `Authorization: Bearer <token>`.
+pub fn OpenArtifactConnection::access_token(
+  self : OpenArtifactConnection,
+) -> String {
+  self.access_token
+}
+
+///|
+/// The initial repositories, in the order of the request.
+pub fn OpenArtifactConnection::repositories(
+  self : OpenArtifactConnection,
+) -> ArrayView[RepositoryName] {
+  self.repositories
 }
 
 ///|
@@ -467,15 +552,15 @@ pub fn OpenArtifactConnection::base_url(
 /// `<base URL>/repos/<name>/`.
 pub fn OpenArtifactConnection::repository_url(
   self : OpenArtifactConnection,
-  name : String,
+  name : RepositoryName,
 ) -> String {
-  "\{self.base_url()}/repos/\{name}/"
+  "\{self.base_url()}/repos/\{name.to_string()}/"
 }
 
 ///|
 /// The URL of each initial repository, with its name.
 pub fn OpenArtifactConnection::repository_urls(
   self : OpenArtifactConnection,
-) -> Array[(String, String)] {
+) -> Array[(RepositoryName, String)] {
   self.repositories.map(name => (name, self.repository_url(name)))
 }

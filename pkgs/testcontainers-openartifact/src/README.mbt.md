@@ -25,8 +25,9 @@ The module starts the database and the server on a new network; the server reach
 repository and creates an access token. `stop`, or the end of `with_openartifact`, removes the server, the
 database and the network.
 
-The admin password is a test value for throwaway containers. `with_admin_password` sets another one; it
-must have at least 12 characters, as the server requires. The server refuses basic authentication with
+The admin password is a test value for throwaway containers. `with_admin_password` sets another one, as an
+`AdminPassword`; `AdminPassword` raises `AdminPasswordTooShort` for fewer than 12 characters, as the server
+requires. The server refuses basic authentication with
 the password on its API, so use the access token: `Authorization: Bearer <token>`.
 
 A repository name has 1 to 100 letters, digits, hyphens or underscores and starts with a letter or a digit.
@@ -38,20 +39,20 @@ OpenArtifact is under the AGPL; the module only pulls and runs its published ima
 ///|
 test "a server with two repositories" {
   let request = @openartifact.OpenArtifactRequest()
-    .with_admin_password("correct-horse-battery")
+    .with_admin_password(@openartifact.AdminPassword("correct-horse-battery"))
     .with_repository(@openartifact.RepositoryName("libs"), Maven)
     .with_repository(@openartifact.RepositoryName("web"), Npm)
   inspect(request.repositories().length(), content="2")
-  let connection : @openartifact.OpenArtifactConnection = {
-    host: "localhost",
-    port: 49600,
-    admin_user: "admin",
-    admin_password: request.admin_password(),
-    access_token: "oa_example",
-    repositories: ["libs", "web"],
-  }
+  let libs = @openartifact.RepositoryName("libs")
+  let connection = @openartifact.OpenArtifactConnection(
+    "localhost",
+    49600,
+    request.admin_password(),
+    "oa_example",
+    [libs, @openartifact.RepositoryName("web")],
+  )
   inspect(
-    connection.repository_url("libs"),
+    connection.repository_url(libs),
     content="http://localhost:49600/repos/libs/",
   )
 }
@@ -68,8 +69,8 @@ async test "publish a package" {
       Maven,
     )
     @openartifact_runtime.with_openartifact(session, request, oa => {
-      let url = oa.repository_url("libs") // http://localhost:49600/repos/libs/
-      let token = oa.connection().access_token
+      let url = oa.repository_url(@openartifact.RepositoryName("libs")) // http://localhost:49600/repos/libs/
+      let token = oa.connection().access_token()
       ...
     })
   })

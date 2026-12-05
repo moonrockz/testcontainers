@@ -41,7 +41,7 @@ pub fn OpenArtifactContainer::base_url(self : OpenArtifactContainer) -> String {
 /// `<base URL>/repos/<name>/`.
 pub fn OpenArtifactContainer::repository_url(
   self : OpenArtifactContainer,
-  name : String,
+  name : @openartifact.RepositoryName,
 ) -> String {
   self.connection.repository_url(name)
 }
@@ -128,18 +128,13 @@ pub async fn run(
   let host = server.host()
   let port = server.mapped_port(@tc.ExposedPort(@openartifact.http_port))
   let access_token = set_up(host, port, request)
-  let connection = @openartifact.OpenArtifactConnection::{
+  let connection = @openartifact.OpenArtifactConnection(
     host,
     port,
-    admin_user: @openartifact.admin_user,
-    admin_password: request.admin_password(),
+    request.admin_password(),
     access_token,
-    repositories: request
-    .repositories()
-    .iter()
-    .map(r => r.0.to_string())
-    .collect(),
-  }
+    request.repositories().iter().map(r => r.0).collect(),
+  )
   { group, server, database, connection, }
 }
 

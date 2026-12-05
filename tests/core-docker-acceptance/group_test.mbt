@@ -54,3 +54,22 @@ async test "A failed start stops the group" {
     assert_false(network_exists(client, group.network().id()))
   })
 }
+
+///|
+async test "A stopped group starts no container" {
+  in_session("A stopped group starts no container", session => {
+    let group = @runtime.ContainerGroup::create(session)
+    group.stop()
+    assert_true(group.is_stopped())
+    // The request does not use the removed network, so only the group can refuse it.
+    let result : Result[@runtime.Container, Error] = Ok(
+      group.start(shell("sleep 60")),
+    ) catch {
+      e => Err(e)
+    }
+    guard result is Err(@runtime.GroupStopped) else {
+      fail("expected GroupStopped")
+    }
+    assert_eq(group.containers().length(), 0)
+  })
+}

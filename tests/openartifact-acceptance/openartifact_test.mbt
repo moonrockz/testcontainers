@@ -44,7 +44,13 @@ async fn api_get(
     Some(token) => [("Authorization", "Bearer \{token}")]
     None => []
   }
-  @runtime.http_request(connection.host, connection.port, Get, target, headers~)
+  @runtime.http_request(
+    connection.host(),
+    connection.port(),
+    Get,
+    target,
+    headers~,
+  )
 }
 
 ///|
@@ -87,7 +93,7 @@ async test "Default request" {
         let connection = openartifact.connection()
         assert_eq(
           openartifact.base_url(),
-          "http://\{connection.host}:\{connection.port}",
+          "http://\{connection.host()}:\{connection.port()}",
         )
         // The database runs on the network of the server.
         let database = openartifact.database().request().networks()[0]
@@ -102,21 +108,26 @@ async test "Default request" {
 async test "Admin login" {
   in_session("Admin login", session => {
     let request = @openartifact.OpenArtifactRequest().with_admin_password(
-      "correct-horse-battery",
+      @openartifact.AdminPassword("correct-horse-battery"),
     )
     @openartifact_runtime.with_openartifact(session, request, openartifact => {
       let connection = openartifact.connection()
       let login = @runtime.http_request(
-        connection.host,
-        connection.port,
+        connection.host(),
+        connection.port(),
         Post,
         "/api/v1/auth/login",
-        body=@openartifact.login_body("correct-horse-battery"),
+        body=@openartifact.login_body(
+          @openartifact.AdminPassword("correct-horse-battery"),
+        ),
         content_type="application/json",
       )
       assert_eq(login.status(), 200, msg=login.text())
-      assert_eq(connection.admin_user, "admin")
-      assert_eq(connection.admin_password, "correct-horse-battery")
+      assert_eq(connection.admin_user(), "admin")
+      assert_eq(
+        connection.admin_password().to_string(),
+        "correct-horse-battery",
+      )
     })
   })
 }
@@ -132,7 +143,7 @@ async test "Repositories exist" {
       let listed = api_get(
         openartifact,
         "/api/v1/repositories?limit=100",
-        token=connection.access_token,
+        token=connection.access_token(),
       )
       // Scenario "Access token": the token works on the management API.
       assert_eq(listed.status(), 200, msg=listed.text())
@@ -151,8 +162,8 @@ async test "Repositories exist" {
       assert_true(found.contains(("libs", "maven")), msg=listed.text())
       assert_true(found.contains(("web", "npm")), msg=listed.text())
       assert_eq(
-        openartifact.repository_url("libs"),
-        "http://\{connection.host}:\{connection.port}/repos/libs/",
+        openartifact.repository_url(@openartifact.RepositoryName("libs")),
+        "http://\{connection.host()}:\{connection.port()}/repos/libs/",
       )
     })
   })
