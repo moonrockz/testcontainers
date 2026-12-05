@@ -101,9 +101,16 @@ Alternatives:
 
 ### OLL-4. Connection details
 
-`OllamaConnection { host, port, models }` gives `base_url()` (`http://<host>:<port>`, with brackets for
-an IPv6 host as the other modules do), `openai_url()` (`<base URL>/v1`) and `models`, the names as the
-caller wrote them, in the order of the request.
+`OllamaConnection` has private fields. The smart constructor
+`OllamaConnection(host, port, models)` raises `InvalidPort` when `port` is not 1 to 65535, and copies the
+models, so a later change to the caller's array does not change the connection. It gives `host()`,
+`port()`, `models()` (a read-only view of the `OllamaModel` values, in the order of the request),
+`base_url()` (`http://<host>:<port>`, with brackets for an IPv6 host as the other modules do) and
+`openai_url()` (`<base URL>/v1`).
+
+The other modules give public connection records with a plain host and port. Ollama follows the
+domain-type rules of AGENTS.md instead, because its connection holds an array: a public array field would
+let a caller change the connection.
 
 ### TEST-1. Acceptance tests and their models
 

@@ -116,13 +116,39 @@ test "pull body and answers" {
 
 ///|
 test "URLs" {
-  let connection : @ollama.OllamaConnection = {
-    host: "localhost",
-    port: 49800,
-    models: ["all-minilm"],
-  }
+  let minilm = @ollama.OllamaModel("all-minilm")
+  let connection = @ollama.OllamaConnection("localhost", 49800, [minilm])
   assert_eq(connection.base_url(), "http://localhost:49800")
   assert_eq(connection.openai_url(), "http://localhost:49800/v1")
-  let v6 : @ollama.OllamaConnection = { host: "::1", port: 49800, models: [], }
+  assert_eq(connection.host(), "localhost")
+  assert_eq(connection.port(), 49800)
+  assert_eq(connection.models().to_owned(), [minilm])
+  let v6 = @ollama.OllamaConnection("::1", 49800, [])
   assert_eq(v6.base_url(), "http://[::1]:49800")
+}
+
+///|
+test "connection port rule" {
+  for port in [1, 65535] {
+    assert_eq(@ollama.OllamaConnection("localhost", port, []).port(), port)
+  }
+  for port in [0, 65536, -1] {
+    let result : Result[@ollama.OllamaConnection, @ollama.OllamaSettingError] = Ok(
+      @ollama.OllamaConnection("localhost", port, []),
+    ) catch {
+      e => Err(e)
+    }
+    assert_eq(result, Err(InvalidPort(port)), msg=port.to_string())
+  }
+}
+
+///|
+test "connection keeps its models" {
+  // The connection copies the models, so a later change to the caller's array does not change it.
+  let models = [@ollama.OllamaModel("all-minilm")]
+  let connection = @ollama.OllamaConnection("localhost", 49800, models)
+  models.push(@ollama.OllamaModel("smollm2:135m"))
+  models[0] = @ollama.OllamaModel("other")
+  assert_eq(connection.models().length(), 1)
+  assert_eq(connection.models()[0].to_string(), "all-minilm")
 }

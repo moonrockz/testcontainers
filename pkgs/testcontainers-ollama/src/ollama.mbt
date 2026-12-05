@@ -24,6 +24,8 @@ pub fn default_pull_timeout() -> @tc.Duration {
 pub(all) suberror OllamaSettingError {
   /// The model name does not follow the name rule of the module.
   InvalidModelName(String)
+  /// The port of a connection is not 1 to 65535.
+  InvalidPort(Int32)
 }
 
 ///|
@@ -224,13 +226,47 @@ pub fn check_pulled(
 }
 
 ///|
-/// Where a running server is and the models that it pulled.
+/// Where a running server is and the models that it pulled. The fields are private: make a value with
+/// `OllamaConnection(host, port, models)`.
 #derive(Eq, Debug)
-pub(all) struct OllamaConnection {
+struct OllamaConnection {
   host : String
   port : Int32
-  /// The model names as the caller wrote them, in the order of the request.
-  models : Array[String]
+  models : Array[OllamaModel]
+}
+
+///|
+/// A connection to the server at `host` on the mapped `port`, with the pulled `models` in the order of the
+/// request. Raises `InvalidPort` when `port` is not 1 to 65535.
+pub fn OllamaConnection::OllamaConnection(
+  host : String,
+  port : Int32,
+  models : ArrayView[OllamaModel],
+) -> OllamaConnection raise OllamaSettingError {
+  if port < 1 || port > 65535 {
+    raise InvalidPort(port)
+  }
+  { host, port, models: models.to_owned(), }
+}
+
+///|
+/// The host of the mapped port.
+pub fn OllamaConnection::host(self : OllamaConnection) -> String {
+  self.host
+}
+
+///|
+/// The mapped port of `11434/tcp`.
+pub fn OllamaConnection::port(self : OllamaConnection) -> Int32 {
+  self.port
+}
+
+///|
+/// The pulled models, in the order of the request.
+pub fn OllamaConnection::models(
+  self : OllamaConnection,
+) -> ArrayView[OllamaModel] {
+  self.models
 }
 
 ///|

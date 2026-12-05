@@ -53,15 +53,15 @@ async fn api(
   match body {
     Some(json) =>
       @runtime.http_request(
-        connection.host,
-        connection.port,
+        connection.host(),
+        connection.port(),
         verb,
         target,
         body=@utf8.encode(json.stringify()),
         content_type="application/json",
       )
     None =>
-      @runtime.http_request(connection.host, connection.port, verb, target)
+      @runtime.http_request(connection.host(), connection.port(), verb, target)
   }
 }
 
@@ -122,7 +122,7 @@ async test "Default request" {
         fail("no model list in \{tags.text()}")
       }
       assert_eq(models.length(), 0)
-      assert_eq(ollama.connection().models, [])
+      assert_eq(ollama.connection().models().length(), 0)
     })
   })
 }
@@ -138,9 +138,11 @@ async test "Two models" {
     ])
     @ollama_runtime.with_ollama(session, request, ollama => {
       let connection = ollama.connection()
-      assert_eq(connection.models, [embedding_model, chat_model])
+      assert_eq(connection.models().map(m => m.to_string()), [
+        embedding_model, chat_model,
+      ])
       // Scenario "URLs".
-      let base = "http://\{connection.host}:\{connection.port}"
+      let base = "http://\{connection.host()}:\{connection.port()}"
       assert_eq(ollama.base_url(), base)
       assert_eq(ollama.openai_url(), base + "/v1")
       // The server lists both models when the container is given.

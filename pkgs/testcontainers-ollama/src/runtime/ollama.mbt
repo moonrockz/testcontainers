@@ -81,11 +81,7 @@ pub async fn run(
   for model in request.models() {
     pull(host, port, model, request.pull_timeout())
   }
-  let connection = @ollama.OllamaConnection::{
-    host,
-    port,
-    models: request.models().iter().map(m => m.to_string()).collect(),
-  }
+  let connection = @ollama.OllamaConnection(host, port, request.models())
   { container, connection, }
 }
 

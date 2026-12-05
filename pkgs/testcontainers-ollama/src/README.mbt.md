@@ -50,7 +50,7 @@ Small models on a CPU do not give the same text at each run. Check the shape of 
 | --- | --- |
 | `base_url()` | `http://localhost:49800` |
 | `openai_url()` | `http://localhost:49800/v1` |
-| `models` | `["all-minilm", "smollm2:135m"]` |
+| `models()` | the `OllamaModel` values `all-minilm` and `smollm2:135m` |
 
 ## Use
 
@@ -62,11 +62,11 @@ test "a request with two models" {
     @ollama.OllamaModel("smollm2:135m"),
   ])
   inspect(request.models().length(), content="2")
-  let connection : @ollama.OllamaConnection = {
-    host: "localhost",
-    port: 49800,
-    models: ["all-minilm", "smollm2:135m"],
-  }
+  let connection = @ollama.OllamaConnection(
+    "localhost",
+    49800,
+    request.models(),
+  )
   inspect(connection.openai_url(), content="http://localhost:49800/v1")
 }
 ```
@@ -84,8 +84,8 @@ async test "embeddings" {
     @ollama_runtime.with_ollama(session, request, ollama => {
       let connection = ollama.connection()
       let answer = @runtime.http_request(
-        connection.host,
-        connection.port,
+        connection.host(),
+        connection.port(),
         Post,
         "/api/embed",
         body=b"{\"model\":\"all-minilm\",\"input\":\"hello\"}",

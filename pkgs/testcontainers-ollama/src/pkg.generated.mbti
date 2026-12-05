@@ -33,17 +33,18 @@ pub(all) suberror OllamaPullError {
 #derive(Eq, @debug.Debug)
 pub(all) suberror OllamaSettingError {
   InvalidModelName(String)
+  InvalidPort(Int32)
 }
 
 // Types and methods
 #derive(Eq, @debug.Debug)
-pub(all) struct OllamaConnection {
-  host : String
-  port : Int32
-  models : Array[String]
-}
+type OllamaConnection
+pub fn OllamaConnection::OllamaConnection(String, Int32, ArrayView[OllamaModel]) -> Self raise OllamaSettingError
 pub fn OllamaConnection::base_url(Self) -> String
+pub fn OllamaConnection::host(Self) -> String
+pub fn OllamaConnection::models(Self) -> ArrayView[OllamaModel]
 pub fn OllamaConnection::openai_url(Self) -> String
+pub fn OllamaConnection::port(Self) -> Int32
 
 #derive(Eq, @debug.Debug)
 type OllamaModel
