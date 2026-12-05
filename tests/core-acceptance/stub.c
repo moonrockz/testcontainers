@@ -1,11 +1,19 @@
 // Makes a Unix socket file that refuses connections, for the "Engine does not answer" scenario.
 #include <errno.h>
 #include <string.h>
+#include <moonbit.h>
+#ifndef _WIN32
 #include <sys/socket.h>
 #include <sys/un.h>
 #include <unistd.h>
-#include <moonbit.h>
+#endif
 
+#ifdef _WIN32
+MOONBIT_FFI_EXPORT int32_t tc_test_stale_socket(moonbit_bytes_t path) {
+  (void)path;
+  return -ENOSYS;
+}
+#else
 // Binds the path and closes the socket without listen, so a connect to the path is refused.
 MOONBIT_FFI_EXPORT int32_t tc_test_stale_socket(moonbit_bytes_t path) {
   int32_t len = Moonbit_array_length(path);
@@ -29,3 +37,4 @@ MOONBIT_FFI_EXPORT int32_t tc_test_stale_socket(moonbit_bytes_t path) {
   close(fd);
   return 0;
 }
+#endif

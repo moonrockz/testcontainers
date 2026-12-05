@@ -1,11 +1,23 @@
 // Unix-socket client for the TCP forwarding test.
 #include <errno.h>
-#include <fcntl.h>
+#include <stdint.h>
 #include <string.h>
+#include <moonbit.h>
+#ifdef _WIN32
+// The tests that use these helpers run only on a Unix socket endpoint, which Windows does not have.
+MOONBIT_FFI_EXPORT int32_t tc_test_unix_connect(moonbit_bytes_t path) {
+  (void)path;
+  return -ENOSYS;
+}
+
+MOONBIT_FFI_EXPORT void *tc_test_fd_identity(int32_t fd) {
+  return (void *)(intptr_t)fd;
+}
+#else
+#include <fcntl.h>
 #include <sys/socket.h>
 #include <sys/un.h>
 #include <unistd.h>
-#include <moonbit.h>
 
 static int fill_address(struct sockaddr_un *addr, moonbit_bytes_t path) {
   int32_t len = Moonbit_array_length(path);
@@ -41,3 +53,4 @@ MOONBIT_FFI_EXPORT int32_t tc_test_unix_connect(moonbit_bytes_t path) {
 MOONBIT_FFI_EXPORT int32_t tc_test_fd_identity(int32_t fd) {
   return fd;
 }
+#endif

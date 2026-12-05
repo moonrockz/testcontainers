@@ -3,6 +3,16 @@
 extern "C" fn unix_connect(path : Bytes) -> Int32 = "tc_unix_connect"
 
 ///|
+extern "C" fn unix_supported() -> Int32 = "tc_unix_supported"
+
+///|
+/// Whether the runtime can connect to a Unix socket endpoint on this platform. It cannot on Windows, where a
+/// Docker Engine must be reached through `DOCKER_HOST=tcp://<host>:<port>`.
+pub fn unix_sockets_supported() -> Bool {
+  unix_supported() != 0
+}
+
+///|
 extern "C" fn as_fd(fd : Int32) -> @types.Fd = "tc_fd_identity"
 
 ///|
@@ -28,6 +38,12 @@ priv enum Connection {
 async fn Connection::open(endpoint : @tc.Endpoint) -> Connection {
   match endpoint {
     UnixSocket(path) => {
+      if !unix_sockets_supported() {
+        raise @tc.EngineDoesNotAnswer(
+          endpoint=endpoint.to_string(),
+          reason="Unix socket endpoints are not supported on this platform; set DOCKER_HOST to tcp://<host>:<port>",
+        )
+      }
       let fd = unix_connect(@utf8.encode(path))
       if fd < 0 {
         raise @tc.EngineDoesNotAnswer(

@@ -14,6 +14,9 @@ The Docker Engine is the first of:
 2. `docker.host` in `~/.testcontainers.properties`.
 3. `/var/run/docker.sock`, `$HOME/.docker/run/docker.sock`, `$HOME/.docker/desktop/docker.sock`.
 
+On Windows, the runtime cannot connect to a Unix socket, so set `DOCKER_HOST` to a `tcp://` endpoint.
+`unix_sockets_supported()` tells which case applies.
+
 The mapped ports are on `TESTCONTAINERS_HOST_OVERRIDE` when it is set, else on the host of a TCP endpoint,
 else on `localhost`.
 
