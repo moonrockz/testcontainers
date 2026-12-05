@@ -169,6 +169,7 @@ type HttpResponse
 pub fn HttpResponse::HttpResponse(Int32, ArrayView[(String, String)], Bytes) -> Self
 pub fn HttpResponse::body(Self) -> Bytes
 pub fn HttpResponse::header(Self, String) -> String?
+pub fn HttpResponse::headers(Self) -> ArrayView[(String, String)]
 pub fn HttpResponse::status(Self) -> Int32
 pub fn HttpResponse::text(Self) -> String
 

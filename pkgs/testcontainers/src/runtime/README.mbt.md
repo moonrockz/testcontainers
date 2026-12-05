@@ -143,3 +143,33 @@ test "the network example compiles" {
   let _ = reach_by_alias
 }
 ```
+
+## Container groups
+
+A `ContainerGroup` is a network and the containers on it, which end together, such as a server and the
+database that only it uses. `stop` removes the containers in the reverse order of their start, and then
+the network. When a start in the group fails, the group stops, so nothing remains.
+
+```mbt check
+///|
+async fn server_with_database(session : @runtime.Session) -> Unit {
+  @runtime.with_container_group(session, group => {
+    let network = group.network().name()
+    let _ = group.start(
+      @tc.ContainerRequest::from_image("postgres:18.7-alpine")
+      .with_env_text("POSTGRES_PASSWORD", "test")
+      .with_network(network, aliases=[@tc.NetworkAlias("db")]),
+    )
+    let _ = group.start(
+      @tc.ContainerRequest::from_image("alpine:3.22")
+      .with_command(@tc.CommandLine(["sleep", "60"]))
+      .with_network(network),
+    )
+  })
+}
+
+///|
+test "the group example compiles" {
+  let _ = server_with_database
+}
+```

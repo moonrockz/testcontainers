@@ -59,7 +59,7 @@ None. The modules use the core capabilities of `add-core-and-first-modules` as t
 
 ## Tracking
 
-Beads epic and one issue per task group, created when the change is approved for implementation.
+Beads epic `testcontainers-qdu`, with one child task per task group (`testcontainers-qdu.1` to `.5`).
 
 ## Impact
 
