@@ -38,7 +38,7 @@ Beads: `testcontainers-qdu.4`
 
 Beads: `testcontainers-qdu.5`
 
-- [ ] 5.1 Run `mise run format`, `mise run lint`, `mise run validate`, `mise run test` and `mise run test:docker`, and verify that `docker ps -a --filter label=org.testcontainers` lists nothing after the runs.
+- [x] 5.1 Run `mise run format`, `mise run lint`, `mise run validate`, `mise run test` and `mise run test:docker`, and verify that `docker ps -a --filter label=org.testcontainers` lists nothing after the runs.
 - [ ] 5.2 Update the root README module table, and verify that the CI `docker` job passes on the pull request with the new acceptance tests and the leftover check.
 
 ## Workflow follow-up
