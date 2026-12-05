@@ -1,0 +1,115 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/stdio",
+  "moonbitlang/core/env",
+}
+----
+
+///|
+/// Show the free disk space and the disk use of Docker, and warn when little space is free.
+///
+/// Usage: `mise run disk-space`, or `moonx scripts/disk-space.mbtx`. The CI `docker` job runs it before
+/// and after the Docker tests, because the test images take many gigabytes (issue #3). It prints
+/// `df -Pk /` and `docker system df`. When less than 10 GiB is free on `/`, it writes a GitHub Actions
+/// warning. It never fails: a missing `df` or Docker Engine gives a note.
+
+///|
+/// The free space under which the script warns, in KiB: 10 GiB.
+let warn_below_kib : Int64 = 10L * 1024L * 1024L
+
+///|
+/// The available KiB on the file system of a `df -Pk` output: the fourth column of its second line.
+fn available_kib(df_output : String) -> Int64? {
+  let lines = df_output
+    .split("\n")
+    .filter(line => !line.trim().is_empty())
+    .collect()
+  guard lines.length() >= 2 else { return None }
+  let columns = lines[1]
+    .split(" ")
+    .filter(column => !column.is_empty())
+    .collect()
+  guard columns.length() >= 4 else { return None }
+  let text = columns[3]
+  guard !text.is_empty() else { return None }
+  let mut value = 0L
+  for c in text {
+    guard c >= '0' && c <= '9' else { return None }
+    value = value * 10L + (c.to_int() - '0'.to_int()).to_int64()
+  }
+  Some(value)
+}
+
+///|
+/// The GitHub Actions warning for `free_kib` available KiB, or `None` when enough space is free.
+fn warning(free_kib : Int64) -> String? {
+  if free_kib >= warn_below_kib {
+    return None
+  }
+  let gib = free_kib / 1024L / 1024L
+  Some(
+    "::warning::Only \{gib} GiB of disk space is free (issue #3: the test images take many gigabytes)",
+  )
+}
+
+///|
+async fn main {
+  let df = try {
+    let (code, out, err) = @process.collect_output("df", ["-Pk", "/"])
+    if code == 0 {
+      Ok(out.text())
+    } else {
+      Err(err.text())
+    }
+  } catch {
+    e => Err(e.to_string())
+  }
+  match df {
+    Err(reason) => println("No disk space information: \{reason.trim()}")
+    Ok(text) => {
+      println(text.trim_end(chars="\n"))
+      match available_kib(text) {
+        Some(free) => {
+          println("Free on /: \{free / 1024L / 1024L} GiB")
+          if warning(free) is Some(line) {
+            println(line)
+          }
+        }
+        None => println("Cannot read the free space from the df output")
+      }
+    }
+  }
+  let docker = @process.run(
+    "docker",
+    ["system", "df"],
+    stdout=@stdio.stdout,
+    stderr=@stdio.stderr,
+  ) catch {
+    _ => -1
+  }
+  if docker != 0 {
+    println("No Docker disk use information")
+  }
+}
+
+///|
+test "available space from df output" {
+  let output = "Filesystem     1024-blocks     Used Available Capacity Mounted on\n/dev/mapper/cow-root 152043520 58720256 93323264 39% /\n"
+  assert_eq(available_kib(output), Some(93323264L))
+  assert_eq(available_kib("Filesystem\n"), None)
+  assert_eq(available_kib("header\n/dev/x 1 2 notanumber 3% /\n"), None)
+}
+
+///|
+test "warning below 10 GiB" {
+  assert_eq(warning(10L * 1024L * 1024L), None)
+  assert_true(warning(10L * 1024L * 1024L - 1L) is Some(_))
+  assert_eq(
+    warning(5L * 1024L * 1024L),
+    Some(
+      "::warning::Only 5 GiB of disk space is free (issue #3: the test images take many gigabytes)",
+    ),
+  )
+}
