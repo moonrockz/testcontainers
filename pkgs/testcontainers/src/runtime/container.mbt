@@ -214,9 +214,11 @@ pub async fn Container::stop(self : Container) -> Unit {
   if self.removed {
     return
   }
+  // Mark the container removed only after the Docker Engine removed it. When the removal fails, a later
+  // `stop` or the end of the session tries again.
+  remove_container(self.session.client, self.id)
   self.removed = true
   self.session.forget_container(self.id)
-  remove_container(self.session.client, self.id)
 }
 
 ///|

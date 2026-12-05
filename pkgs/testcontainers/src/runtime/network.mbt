@@ -40,9 +40,11 @@ pub async fn Network::remove(self : Network) -> Unit {
   if self.removed {
     return
   }
+  // Mark the network removed only after the Docker Engine removed it. When the removal fails, a later
+  // `stop` or the end of the session tries again.
+  remove_network(self.session.client, self.id)
   self.removed = true
   self.session.forget_network(self.id)
-  remove_network(self.session.client, self.id)
 }
 
 ///|

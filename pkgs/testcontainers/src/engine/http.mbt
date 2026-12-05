@@ -234,10 +234,12 @@ fn decode_chunked(
 ///|
 /// Decodes one HTTP/1.1 response from the bytes received so far. Set `at_eof` when the connection closed:
 /// then a response without a length ends at the end of the bytes, and an incomplete response raises
-/// `TruncatedResponse`. Informational responses (1xx) before the final response are skipped.
+/// `TruncatedResponse`. Informational responses (1xx) before the final response are skipped. Set
+/// `head_request` for the response to a HEAD request: it has no body, whatever its `Content-Length` says.
 pub fn decode_response(
   data : BytesView,
   at_eof~ : Bool = false,
+  head_request~ : Bool = false,
 ) -> DecodeResult raise HttpDecodeError {
   let mut start = 0
   while true {
@@ -252,6 +254,9 @@ pub fn decode_response(
     if status >= 100 && status < 200 && status != 101 {
       start = body_start
       continue
+    }
+    if head_request {
+      return Complete({ status, headers, body: b"", }, consumed=body_start)
     }
     let chunked = match header_value(headers, "transfer-encoding") {
       Some(value) => value.to_lower().contains("chunked")

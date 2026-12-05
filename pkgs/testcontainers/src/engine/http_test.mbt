@@ -129,3 +129,17 @@ test "a POST without a body sends a zero length" {
   let get = @utf8.decode_lossy(@engine.encode_request(Get, "/v1.44/_ping"))
   assert_false(get.contains("Content-Length"))
 }
+
+///|
+test "a HEAD response has no body" {
+  let data = b"HTTP/1.1 200 OK\r\nContent-Length: 1234\r\n\r\n"
+  guard @engine.decode_response(data, head_request=true)
+    is Complete(response, consumed~) else {
+    fail("expected a complete response")
+  }
+  assert_eq(response.status(), 200)
+  assert_eq(response.body().length(), 0)
+  assert_eq(consumed, data.length())
+  // Without the flag, the same bytes wait for the body.
+  assert_true(@engine.decode_response(data) is NeedMore)
+}
