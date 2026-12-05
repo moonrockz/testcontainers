@@ -1,1 +1,7 @@
+import {
+  "moonrockz/testcontainers" @tc,
+}
 
+import {
+  "moonrockz/testcontainers-s3" @s3,
+} for "test"

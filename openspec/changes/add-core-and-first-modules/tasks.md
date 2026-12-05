@@ -83,10 +83,10 @@ Beads: `testcontainers-3td.10`
 
 Beads: `testcontainers-3td.11`
 
-- [ ] 11.1 Confirm the initial-bucket environment variable and the health path of the pinned `adobe/s3mock` tag, and the health path of the pinned `rustfs/rustfs` tag, with a native test against each image.
-- [ ] 11.2 Add `S3MockRequest`, `RustFsRequest`, `BucketName`, `SecretKey` and `S3Connection`, and verify unit tests on four targets for the bucket and key rules.
-- [ ] 11.3 Add `run` and `with_s3` for both backends and verify each scenario of modules/s3 in `tests/s3-acceptance/`, with S3 requests sent from the test as plain HTTP (S3Mock accepts unsigned requests).
-- [ ] 11.4 Document the backends, when to use each, and the image tags in the README, and verify the examples compile.
+- [x] 11.1 Confirm the initial-bucket environment variable and the health path of the pinned `adobe/s3mock` tag, and the health path of the pinned `rustfs/rustfs` tag, with a native test against each image.
+- [x] 11.2 Add `S3MockRequest`, `RustFsRequest`, `BucketName`, `SecretKey` and `S3Connection`, and verify unit tests on four targets for the bucket and key rules.
+- [x] 11.3 Add `run` and `with_s3` for both backends and verify each scenario of modules/s3 in `tests/s3-acceptance/`, with S3 requests sent from the test as plain HTTP (S3Mock accepts unsigned requests).
+- [x] 11.4 Document the backends, when to use each, and the image tags in the README, and verify the examples compile.
 
 ## 12. NGINX module
 
