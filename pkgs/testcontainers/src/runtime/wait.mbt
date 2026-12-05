@@ -60,11 +60,13 @@ fn health_status(text : String?) -> @tc.HealthStatus {
 }
 
 ///|
-/// Runs the probe of one check and gives its observation.
+/// Runs the probe of one check and gives its observation. A command probe stops after `remaining_ms`, the
+/// time that is left of the strategy timeout, so that a command that does not end cannot hold the start.
 async fn observe(
   container : Container,
   check : @tc.WaitCheck,
   inspect : @engine.ContainerInspect,
+  remaining_ms~ : Int32,
 ) -> @tc.Observation {
   let client = container.session.client
   match check {
@@ -90,10 +92,13 @@ async fn observe(
       }
     HealthCheck => Health(health_status(inspect.health))
     Command(command) => {
-      let code = exec_in(client, container.id, command.arguments()).exit_code catch {
-          _ => -1
-        }
-      CommandExit(code)
+      let code = @async.with_timeout_opt(remaining_ms, () => {
+        exec_in(client, container.id, command.arguments()).exit_code
+      }) catch {
+        _ => None
+      }
+      // No exit code in the time that is left: the next decision sees the timeout.
+      CommandExit(code.unwrap_or(-1))
     }
   }
 }
@@ -112,7 +117,12 @@ async fn wait_until_ready(
     let inspect = inspect_container(client, container.id)
     let results = []
     for check in checks {
-      results.push(check.evaluate(observe(container, check, inspect)))
+      let used = (@async.now() - started).to_int()
+      let left = strategy.timeout().milliseconds() - used
+      let remaining_ms = if left < 1 { 1 } else { left }
+      results.push(
+        check.evaluate(observe(container, check, inspect, remaining_ms~)),
+      )
     }
     let elapsed = (@async.now() - started).to_int()
     let exit_code = if inspect.running { None } else { Some(inspect.exit_code) }

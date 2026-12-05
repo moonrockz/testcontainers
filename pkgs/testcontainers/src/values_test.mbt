@@ -33,6 +33,16 @@ test "image reference: registry with a port and localhost" {
 }
 
 ///|
+test "image reference: a tag and a digest pull the digest" {
+  let hex = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+  let reference = image("ghcr.io/acme/app:stable@sha256:\{hex}")
+  assert_eq(reference.tag(), Some("stable"))
+  assert_eq(reference.version(), "sha256:\{hex}")
+  assert_eq(image("postgres:18").version(), "18")
+  assert_eq(image("postgres").version(), "latest")
+}
+
+///|
 test "image reference: digest without a tag" {
   let hex = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
   let reference = image("postgres@sha256:\{hex}")

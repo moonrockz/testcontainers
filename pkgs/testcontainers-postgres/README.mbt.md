@@ -28,15 +28,15 @@ on the final server, after the init scripts.
 ///|
 test "a request with an init script" {
   let request = @postgres.PostgresRequest()
-    .with_password("p@ss/word")
+    .with_password(@tc.DatabasePassword("p@ss/word"))
     .with_init_script("CREATE TABLE items (id int);")
   inspect(request.init_scripts().length(), content="1")
   let connection : @postgres.PostgresConnection = {
     host: "localhost",
     port: 55021,
-    database: request.database(),
-    user: request.user(),
-    password: request.password(),
+    database: request.database().to_string(),
+    user: request.user().to_string(),
+    password: request.password().to_string(),
   }
   inspect(
     connection.url(),
@@ -59,5 +59,6 @@ async test "items repository" {
 }
 ```
 
-Empty database names, users and passwords raise `PostgresSettingError`. Init scripts run in the order that
+The database name, the user and the password are `@tc.DatabaseName`, `@tc.DatabaseUser` and
+`@tc.DatabasePassword` values, which are not empty; an empty value raises `@tc.DatabaseSettingError`. Init scripts run in the order that
 they are added.
