@@ -25,7 +25,7 @@ Beads: `testcontainers-lhs.3`
 
 Beads: `testcontainers-lhs.4`
 
-- [ ] 4.1 Run `mise run format`, `mise run lint`, `mise run validate`, `mise run test` and `mise run test:docker`, and verify that `docker ps -a --filter label=org.testcontainers` lists nothing after the runs.
+- [x] 4.1 Run `mise run format`, `mise run lint`, `mise run validate`, `mise run test` and `mise run test:docker`, and verify that `docker ps -a --filter label=org.testcontainers` lists nothing after the runs.
 - [ ] 4.2 Push the branch, open a pull request stacked on pull request #2, run the CI workflow on the branch (CI runs on pull requests to `main` only), and verify that every job passes, `Test with Docker` and the leftover check included.
 
 ## Workflow follow-up
