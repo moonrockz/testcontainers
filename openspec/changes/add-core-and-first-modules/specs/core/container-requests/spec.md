@@ -68,11 +68,18 @@ WHEN a caller adds a part to a container request, the library SHALL return a new
 - **THEN** the first result has `A=1`, the second result has `A=2`, and the base request has no `A`
 
 ### Requirement: Request contents
-A container request SHALL hold the image reference, the exposed ports, the environment, the command, the entrypoint, the labels, the files to copy before start, the network attachments, the pull policy and the wait strategy, and SHALL give each one back to the caller unchanged.
+A container request SHALL hold the image reference, the exposed ports, the environment, the command, the entrypoint, the labels, the files to copy before start, the network attachments, the pull policy, the wait strategy and an optional health check, and SHALL give each one back to the caller unchanged.
 
 #### Scenario: Files to copy
 - **WHEN** a caller adds the bytes of `init.sql` with the container path `/docker-entrypoint-initdb.d/init.sql` and the file mode `0644`
 - **THEN** the request lists that file with that path, mode and content
+
+### Requirement: Health check
+A container request SHALL accept a health check with a command, an interval of at least 10 milliseconds and 1 to 100 retries, and the library SHALL give it to the Docker Engine in place of the health check of the image. The default interval SHALL be 1 second and the default retries SHALL be 3.
+
+#### Scenario: Health check limits
+- **WHEN** a caller makes a health check with 0 retries
+- **THEN** the library stops with a typed error that names the value 0
 
 ### Requirement: Pull policy
 The library SHALL support the pull policies `if-missing`, which pulls the image only when the Docker Engine does not have it, and `always`. The default SHALL be `if-missing`.

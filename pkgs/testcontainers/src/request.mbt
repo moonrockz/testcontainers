@@ -15,6 +15,7 @@ struct ContainerRequest {
   networks : Array[NetworkAttachment]
   pull_policy : PullPolicy
   wait : WaitStrategy?
+  health_probe : HealthProbe?
 }
 
 ///|
@@ -33,6 +34,7 @@ pub fn ContainerRequest::ContainerRequest(
     networks: [],
     pull_policy: IfMissing,
     wait: None,
+    health_probe: None,
   }
 }
 
@@ -245,6 +247,21 @@ pub fn ContainerRequest::pull_policy(self : ContainerRequest) -> PullPolicy {
 /// The wait strategy that the request sets, if any.
 pub fn ContainerRequest::wait(self : ContainerRequest) -> WaitStrategy? {
   self.wait
+}
+
+///|
+/// Adds a Docker health check to the container, in place of the health check of the image.
+pub fn ContainerRequest::with_health_probe(
+  self : ContainerRequest,
+  probe : HealthProbe,
+) -> ContainerRequest {
+  { ..self, health_probe: Some(probe), }
+}
+
+///|
+/// The health check that the request adds, if any.
+pub fn ContainerRequest::health_probe(self : ContainerRequest) -> HealthProbe? {
+  self.health_probe
 }
 
 ///|

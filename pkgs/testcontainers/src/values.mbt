@@ -507,3 +507,54 @@ pub fn NetworkAttachment::aliases(
 ) -> ArrayView[NetworkAlias] {
   self.aliases[:]
 }
+
+///|
+/// Raised when a health probe has a value out of its range.
+#derive(Eq, Debug)
+pub(all) suberror HealthProbeError {
+  /// The interval is less than 10 milliseconds.
+  IntervalTooShort(Int32)
+  /// The number of retries is not 1 to 100.
+  RetriesOutOfRange(Int32)
+}
+
+///|
+/// A Docker health check that a request adds: the command, the time between two runs and the number of
+/// failed runs before the status is `unhealthy`.
+#derive(Eq, Debug)
+struct HealthProbe {
+  command : CommandLine
+  interval : Duration
+  retries : Int32
+}
+
+///|
+/// A health probe. The interval is 1 second and the retries are 3 by default.
+pub fn HealthProbe::HealthProbe(
+  command : CommandLine,
+  interval~ : Duration = { milliseconds: 1000, },
+  retries~ : Int32 = 3,
+) -> HealthProbe raise HealthProbeError {
+  if interval.milliseconds < 10 {
+    raise IntervalTooShort(interval.milliseconds)
+  }
+  if retries < 1 || retries > 100 {
+    raise RetriesOutOfRange(retries)
+  }
+  { command, interval, retries, }
+}
+
+///|
+pub fn HealthProbe::command(self : HealthProbe) -> CommandLine {
+  self.command
+}
+
+///|
+pub fn HealthProbe::interval(self : HealthProbe) -> Duration {
+  self.interval
+}
+
+///|
+pub fn HealthProbe::retries(self : HealthProbe) -> Int32 {
+  self.retries
+}

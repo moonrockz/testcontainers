@@ -36,7 +36,7 @@ Beads: `testcontainers-3td.4`
 
 Beads: `testcontainers-3td.5`
 
-- [x] 5.1 Add image pull with the pull policy, create with labels and ports, copy before start, start and inspect of mapped ports and host, and verify the "Start a container" scenarios in `tests/core-acceptance/`.
+- [x] 5.1 Add image pull with the pull policy, create with labels and ports, copy before start, start and inspect of mapped ports and host, and verify the "Start a container" scenarios in `tests/core-docker-acceptance/`.
 - [x] 5.2 Add exec, logs, copy into a running container, stop and remove, and the removed state, and verify the "Run a command", "Logs", "Copy files" and "Use after stop" scenarios.
 - [x] 5.3 Add `with_container` with cleanup on success, error and cancellation, the start-failure cleanup with the failed step and last log lines, and the `after_start` hook, and verify the "Scoped use" and "Start failures" scenarios.
 - [x] 5.4 Document the lifecycle in the core README and verify the examples compile.
@@ -45,8 +45,8 @@ Beads: `testcontainers-3td.5`
 
 Beads: `testcontainers-3td.6`
 
-- [ ] 6.1 Add `WaitStrategy` and the pure decision function over observations, and verify unit tests on four targets for each strategy, `AllOf`, the timeout and the exit case.
-- [ ] 6.2 Add the probes and the wait loop in the runtime, with the default wait, and verify each scenario of core/wait-strategies in `tests/core-acceptance/` with small images (`alpine`, `nginx`).
+- [x] 6.1 Add `WaitStrategy` and the pure decision function over observations, and verify unit tests on four targets for each strategy, `AllOf`, the timeout and the exit case.
+- [x] 6.2 Add the probes and the wait loop in the runtime, with the default wait, and verify each scenario of core/wait-strategies in `tests/core-docker-acceptance/` with small images (`alpine`, `nginx`).
 
 ## 7. Sessions, the resource reaper and networks
 

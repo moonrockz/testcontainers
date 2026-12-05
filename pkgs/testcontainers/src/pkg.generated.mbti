@@ -71,6 +71,12 @@ pub(all) suberror FileModeError {
 }
 
 #derive(Eq, @debug.Debug)
+pub(all) suberror HealthProbeError {
+  IntervalTooShort(Int32)
+  RetriesOutOfRange(Int32)
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) suberror HttpPathError {
   InvalidHttpPath(String)
 }
@@ -165,6 +171,7 @@ pub fn ContainerRequest::env_value(Self, EnvName) -> String?
 pub fn ContainerRequest::exposed_ports(Self) -> ArrayView[ExposedPort]
 pub fn ContainerRequest::files(Self) -> ArrayView[ContainerFile]
 pub fn ContainerRequest::from_image(String) -> Self raise ImageReferenceError
+pub fn ContainerRequest::health_probe(Self) -> HealthProbe?
 pub fn ContainerRequest::image(Self) -> ImageReference
 pub fn ContainerRequest::labels(Self) -> ArrayView[(LabelKey, String)]
 pub fn ContainerRequest::networks(Self) -> ArrayView[NetworkAttachment]
@@ -177,6 +184,7 @@ pub fn ContainerRequest::with_env_text(Self, String, String) -> Self raise EnvNa
 pub fn ContainerRequest::with_exposed_port(Self, ExposedPort) -> Self
 pub fn ContainerRequest::with_exposed_port_text(Self, String) -> Self raise PortError
 pub fn ContainerRequest::with_file(Self, ContainerFile) -> Self
+pub fn ContainerRequest::with_health_probe(Self, HealthProbe) -> Self
 pub fn ContainerRequest::with_label(Self, LabelKey, String) -> Self
 pub fn ContainerRequest::with_label_text(Self, String, String) -> Self raise LabelKeyError
 pub fn ContainerRequest::with_network(Self, NetworkName, aliases? : ArrayView[NetworkAlias]) -> Self
@@ -239,6 +247,13 @@ pub fn FileMode::FileMode(Int32) -> Self raise FileModeError
 pub fn FileMode::bits(Self) -> Int32
 pub fn FileMode::executable() -> Self
 pub fn FileMode::regular() -> Self
+
+#derive(Eq, @debug.Debug)
+type HealthProbe
+pub fn HealthProbe::HealthProbe(CommandLine, interval? : Duration, retries? : Int32) -> Self raise HealthProbeError
+pub fn HealthProbe::command(Self) -> CommandLine
+pub fn HealthProbe::interval(Self) -> Duration
+pub fn HealthProbe::retries(Self) -> Int32
 
 #derive(Eq, @debug.Debug)
 pub(all) enum HealthStatus {

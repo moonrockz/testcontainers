@@ -259,6 +259,13 @@ pub fn create_spec(
     binds: [],
     privileged: false,
     network,
+    healthcheck: request
+    .health_probe()
+    .map(probe => {
+      command: probe.command().arguments(),
+      interval_ms: probe.interval().milliseconds(),
+      retries: probe.retries(),
+    }),
   }
 }
 

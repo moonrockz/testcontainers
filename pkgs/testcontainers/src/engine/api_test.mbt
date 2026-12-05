@@ -167,6 +167,7 @@ test "container create body" {
     binds: [],
     privileged: false,
     network: Some({ network: "net1", aliases: ["db"], }),
+    healthcheck: Some({ command: ["pg_isready"], interval_ms: 500, retries: 3, }),
   })
   assert_eq(request.target, "/v1.44/containers/create")
   guard request.body is Some(body) else { fail("no body") }
@@ -195,6 +196,16 @@ test "container create body" {
     fail("unexpected body: \{json.stringify()}")
   }
   assert_true(json is { "Entrypoint"? : None, .. })
+  guard json is { "Healthcheck": health, .. } else { fail("no Healthcheck") }
+  assert_eq(
+    health.stringify(),
+    "{\"Test\":[\"CMD\",\"pg_isready\"],\"Interval\":500000000,\"Retries\":3}",
+  )
+  guard json is { "Healthcheck": health, .. } else { fail("no Healthcheck") }
+  assert_eq(
+    health.stringify(),
+    "{\"Test\":[\"CMD\",\"pg_isready\"],\"Interval\":500000000,\"Retries\":3}",
+  )
 }
 
 ///|

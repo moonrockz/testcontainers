@@ -97,6 +97,15 @@ pub(all) struct EndpointSpec {
 }
 
 ///|
+/// A health check for a container create request: the command runs with `CMD`, every `interval_ms`.
+#derive(Eq, Debug)
+pub(all) struct HealthcheckSpec {
+  command : Array[String]
+  interval_ms : Int32
+  retries : Int32
+}
+
+///|
 /// The body of a container create request, in wire form. The caller gives values that are already valid.
 #derive(Eq, Debug)
 pub(all) struct CreateSpec {
@@ -109,6 +118,7 @@ pub(all) struct CreateSpec {
   binds : Array[String]
   privileged : Bool
   network : EndpointSpec?
+  healthcheck : HealthcheckSpec?
 }
 
 ///|
@@ -152,6 +162,17 @@ pub fn container_create(spec : CreateSpec) -> EngineRequest {
   }
   if spec.entrypoint is Some(entrypoint) {
     body["Entrypoint"] = strings(entrypoint)
+  }
+  if spec.healthcheck is Some(check) {
+    let probe = ["CMD"]
+    probe.append(check.command)
+    // The Docker Engine reads durations in nanoseconds.
+    let interval = check.interval_ms.to_double() * 1000000.0
+    body["Healthcheck"] = {
+      "Test": strings(probe),
+      "Interval": Json::number(interval),
+      "Retries": Json::number(check.retries.to_double()),
+    }
   }
   if spec.network is Some(endpoint) {
     let endpoints : Map[String, Json] = Map([])

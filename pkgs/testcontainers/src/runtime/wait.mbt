@@ -3,15 +3,27 @@
 let probe_timeout_ms : Int32 = 2000
 
 ///|
-/// Whether a TCP connection to `host:port` succeeds.
+/// The time that the port probe waits for the connection to close, in milliseconds.
+let port_close_check_ms : Int32 = 100
+
+///|
+/// Whether a process listens on `host:port`. A connection must succeed and stay open for a short time:
+/// Docker Desktop accepts a connection on a mapped port before the process in the container listens, and
+/// then closes it at once.
 async fn port_open(host : String, port : Int32) -> Bool {
-  let connected = @async.with_timeout_opt(probe_timeout_ms, () => {
+  let open = @async.with_timeout_opt(probe_timeout_ms, () => {
     let tcp = @socket.Tcp::connect_to_host(host, port=port.to_uint16())
-    tcp.close()
+    defer tcp.close()
+    // A read that ends with end of stream means that the connection closed at once. Data, or no answer in
+    // the check time, means that a process holds the connection.
+    match @async.with_timeout_opt(port_close_check_ms, () => tcp.read()) {
+      Some(None) => false
+      Some(Some(_)) | None => true
+    }
   }) catch {
     _ => None
   }
-  connected is Some(_)
+  open is Some(true)
 }
 
 ///|

@@ -262,3 +262,35 @@ test "network names, durations, HTTP paths and command lines" {
     is Err(EmptyCommandLine),
   )
 }
+
+///|
+test "health probe limits" {
+  let command = @testcontainers.CommandLine(["pg_isready"])
+  let probe = @testcontainers.HealthProbe(command)
+  assert_eq(probe.interval().milliseconds(), 1000)
+  assert_eq(probe.retries(), 3)
+  let fast = @testcontainers.HealthProbe(
+    command,
+    interval=@testcontainers.Duration(10),
+    retries=100,
+  )
+  assert_eq(fast.retries(), 100)
+  for retries in [0, 101] {
+    let result : Result[_, @testcontainers.HealthProbeError] = Ok(
+      @testcontainers.HealthProbe(command, retries~),
+    ) catch {
+      e => Err(e)
+    }
+    assert_eq(result, Err(RetriesOutOfRange(retries)))
+  }
+  let nine = @testcontainers.Duration(9)
+  let short : Result[_, @testcontainers.HealthProbeError] = Ok(
+    @testcontainers.HealthProbe(command, interval=nine),
+  ) catch {
+    e => Err(e)
+  }
+  assert_eq(short, Err(IntervalTooShort(9)))
+  let request = @testcontainers.ContainerRequest::from_image("alpine")
+  assert_eq(request.health_probe(), None)
+  assert_eq(request.with_health_probe(probe).health_probe(), Some(probe))
+}
