@@ -92,9 +92,9 @@ Beads: `testcontainers-3td.11`
 
 Beads: `testcontainers-3td.12`
 
-- [ ] 12.1 Add `NginxRequest`, `WebPath`, content files and the server configuration, pin the newest `nginx:1.29` Alpine patch tag, and verify unit tests on four targets for the path rules.
-- [ ] 12.2 Add `run` and `with_nginx` and verify each scenario of modules/nginx in `tests/nginx-acceptance/`.
-- [ ] 12.3 Document the module and its image tag in its README and verify the examples compile.
+- [x] 12.1 Add `NginxRequest`, `WebPath`, content files and the server configuration, pin the newest `nginx:1.29` Alpine patch tag, and verify unit tests on four targets for the path rules.
+- [x] 12.2 Add `run` and `with_nginx` and verify each scenario of modules/nginx in `tests/nginx-acceptance/`.
+- [x] 12.3 Document the module and its image tag in its README and verify the examples compile.
 
 ## 13. Kafka module
 

@@ -80,6 +80,7 @@ fn Connection::close(self : Connection) -> Unit {
 async fn exchange(
   endpoint : @tc.Endpoint,
   request : @engine.EngineRequest,
+  host_header~ : String = "docker",
 ) -> @engine.HttpResponse {
   let connection = Connection::open(endpoint)
   defer connection.close()
@@ -91,6 +92,7 @@ async fn exchange(
     @engine.encode_request(
       request.verb,
       request.target,
+      host=host_header,
       headers~,
       body?=request.body,
     ),

@@ -1,12 +1,53 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "moonrockz/testcontainers-nginx"
 
+import {
+  "moonbitlang/core/debug",
+  "moonrockz/testcontainers",
+}
+
 // Values
+pub let config_path : String
+
+pub let default_image : String
+
+pub let http_port : Int32
+
 pub fn version() -> String
 
+pub let web_root : String
+
 // Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror WebPathError {
+  InvalidWebPath(String)
+}
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct NginxConnection {
+  host : String
+  port : Int32
+}
+pub fn NginxConnection::base_url(Self) -> String
+
+#derive(Eq, @debug.Debug)
+type NginxRequest
+pub fn NginxRequest::NginxRequest() -> Self
+pub fn NginxRequest::config(Self) -> String?
+pub fn NginxRequest::files(Self) -> ArrayView[(WebPath, Bytes)]
+pub fn NginxRequest::image(Self) -> @testcontainers.ImageReference
+pub fn NginxRequest::to_container_request(Self) -> @testcontainers.ContainerRequest raise
+pub fn NginxRequest::with_config(Self, String) -> Self
+pub fn NginxRequest::with_file(Self, WebPath, Bytes) -> Self
+pub fn NginxRequest::with_image(Self, @testcontainers.ImageReference) -> Self
+pub fn NginxRequest::with_text_file(Self, String, String) -> Self raise WebPathError
+
+#derive(Eq, @debug.Debug)
+type WebPath
+pub fn WebPath::WebPath(String) -> Self raise WebPathError
+pub fn WebPath::to_string(Self) -> String
+pub impl Show for WebPath
 
 // Type aliases
 

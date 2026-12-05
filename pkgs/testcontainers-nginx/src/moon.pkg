@@ -1,1 +1,8 @@
+import {
+  "moonrockz/testcontainers" @tc,
+  "moonbitlang/core/encoding/utf8",
+}
 
+import {
+  "moonrockz/testcontainers-nginx" @nginx,
+} for "test"
