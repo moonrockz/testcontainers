@@ -101,6 +101,18 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - run: docker version
       - run: mise run test:docker
+      - name: Check that no test container or network is left
+        run: |
+          # Ryuk stops 10 seconds after its last connection closes.
+          sleep 15
+          containers="$(docker ps -aq --filter label=org.testcontainers)$(docker ps -aq --filter label=org.testcontainers.ryuk)"
+          networks=$(docker network ls -q --filter label=org.testcontainers)
+          if [ -n "$containers$networks" ]; then
+            docker ps -a --filter label=org.testcontainers
+            docker network ls --filter label=org.testcontainers
+            echo "::error::Test containers or networks are left after the run"
+            exit 1
+          fi
 
   ci-ok:
     name: ci-ok
