@@ -12,18 +12,18 @@ Beads: `testcontainers-qdu.1`
 
 Beads: `testcontainers-qdu.2`
 
-- [ ] 2.1 Add `ArtifactoryOssRequest`, the trait `ArtifactoryRequest`, the server environment (database and random keys from a given byte source), the readiness check with a 5-minute timeout, and `ArtifactoryConnection`; pin `artifactory-oss:7.161.26` and verify unit tests on four targets, including the base URL and REST API URL scenario.
-- [ ] 2.2 Add `run` and `with_artifactory` for OSS and verify, in `tests/artifactory-acceptance/`, the scenarios OSS request, Database in use, Upload and download and Scope ends with an error, with one OSS server.
-- [ ] 2.3 Verify the scenario Two servers (master keys differ) with a unit test of the environment, and the scenario Server does not start in time with a Docker test that uses a short timeout.
+- [x] 2.1 Add `ArtifactoryOssRequest`, the trait `ArtifactoryRequest`, the server environment (database and random keys from a given byte source), the readiness check with a 5-minute timeout, and `ArtifactoryConnection`; pin `artifactory-oss:7.161.26` and verify unit tests on four targets, including the base URL and REST API URL scenario.
+- [x] 2.2 Add `run` and `with_artifactory` for OSS and verify, in `tests/artifactory-acceptance/`, the scenarios OSS request, Database in use, Upload and download and Scope ends with an error, with one OSS server.
+- [x] 2.3 Verify the scenario Two servers (master keys differ) with a unit test of the environment, and the scenario Server does not start in time with a Docker test that uses a short timeout.
 
 ## 3. Artifactory JCR backend
 
 Beads: `testcontainers-qdu.3`
 
-- [ ] 3.1 Probe `artifactory-jcr:7.161.26` and record in design.md the REST route and request that accept the EULA (the owner approved acceptance for test containers).
-- [ ] 3.2 Add `ArtifactoryJcrRequest` with `accept_eula()`, the error `EulaNotAccepted` before any container starts, and the EULA acceptance after readiness; verify unit tests on four targets for the request without acceptance.
-- [ ] 3.3 Verify, in `tests/artifactory-acceptance/`, the scenarios JCR request, EULA not accepted and EULA accepted, with one JCR server.
-- [ ] 3.4 Document both editions, the images, their size and memory use, the default credentials, the PostgreSQL container and the EULA rule in the README; verify the examples compile and a README test checks the pinned tags.
+- [x] 3.1 Probe `artifactory-jcr:7.161.26` and record in design.md the REST route and request that accept the EULA (the owner approved acceptance for test containers).
+- [x] 3.2 Add `ArtifactoryJcrRequest` with `accept_eula()`, the error `EulaNotAccepted` before any container starts, and the EULA acceptance after readiness; verify unit tests on four targets for the request without acceptance.
+- [x] 3.3 Verify, in `tests/artifactory-acceptance/`, the scenarios JCR request, EULA not accepted and EULA accepted, with one JCR server.
+- [x] 3.4 Document both editions, the images, their size and memory use, the default credentials, the PostgreSQL container and the EULA rule in the README; verify the examples compile and a README test checks the pinned tags.
 
 ## 4. OpenArtifact module
 

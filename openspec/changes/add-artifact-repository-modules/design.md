@@ -113,7 +113,10 @@ example `MSSQLServerContainer::acceptLicense()`.
 
 The project owner accepted the JFrog EULA for throwaway test containers, for local runs and for the CI
 `docker` job, on 2026-12-04. So the JCR acceptance test calls `accept_eula()` and runs in CI. The
-accept route is not verified yet (see Open Questions). The OSS edition has no EULA step.
+accept call is `POST /artifactory/ui/jcr/eula/accept` with the admin credentials and the header
+`X-Requested-With: XMLHttpRequest`; it answers 200. A probe on 2026-12-05 showed that after it, an
+upload to `example-repo-local` answers 201 and `GET /v2/` answers 200, where both answered 503 before.
+Any other status raises `EulaAcceptFailed(status, message)`. The OSS edition has no EULA step.
 
 ### OA-1. OpenArtifact start and secrets
 
@@ -175,8 +178,3 @@ its 45-minute limit; the two Artifactory starts add about 5 minutes there.
 ## Migration Plan
 
 None. Two new modules; no existing API changes except the two additive core functions of OA-2.
-
-## Open Questions
-
-- The REST route and the request that accept the JCR EULA. Task 3.1 verifies it with a probe; the
-  owner approved EULA acceptance for test containers.

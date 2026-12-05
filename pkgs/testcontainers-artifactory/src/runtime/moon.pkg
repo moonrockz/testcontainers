@@ -1,0 +1,11 @@
+import {
+  "moonrockz/testcontainers" @tc,
+  "moonrockz/testcontainers/runtime" @tc_runtime,
+  "moonrockz/testcontainers-artifactory" @artifactory,
+  "moonbitlang/core/async",
+  "moonbitlang/core/env",
+}
+
+// Native only: it starts containers through moonrockz/testcontainers/runtime.
+
+supported_targets = "native"
