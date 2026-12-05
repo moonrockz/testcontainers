@@ -100,9 +100,9 @@ Beads: `testcontainers-3td.12`
 
 Beads: `testcontainers-3td.13`
 
-- [ ] 13.1 Add `KafkaRequest`, the reserved-setting check and `KafkaConnection`, pin the newest `apache/kafka` 4.x patch tag, and verify unit tests on four targets.
-- [ ] 13.2 Add the starter script with the `after_start` hook, `run` and `with_kafka`, and verify each scenario of modules/kafka in `tests/kafka-acceptance/`, including the network listener from a second container.
-- [ ] 13.3 Document the module, the two listeners and the image tag in its README and verify the examples compile.
+- [x] 13.1 Add `KafkaRequest`, the reserved-setting check and `KafkaConnection`, pin the newest `apache/kafka` 4.x patch tag, and verify unit tests on four targets.
+- [x] 13.2 Add the starter script with the `after_start` hook, `run` and `with_kafka`, and verify each scenario of modules/kafka in `tests/kafka-acceptance/`, including the network listener from a second container.
+- [x] 13.3 Document the module, the two listeners and the image tag in its README and verify the examples compile.
 
 ## 14. Spark module
 

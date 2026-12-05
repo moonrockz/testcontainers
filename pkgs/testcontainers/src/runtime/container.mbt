@@ -379,8 +379,8 @@ fn failure_message(error : Error) -> String {
 
 ///|
 /// Starts a container for `request` in `session`: pulls the image as the pull policy requires, creates the
-/// container with the session labels, copies the request files, starts it, waits for its wait strategy
-/// and runs `after_start`. When a step fails, it removes the container and raises `StartFailed`,
+/// container with the session labels, copies the request files, starts it, runs `after_start` and
+/// waits for its wait strategy. When a step fails, it removes the container and raises `StartFailed`,
 /// `NotReady` or `NoHealthCheck`.
 pub async fn Container::start(
   session : Session,
@@ -415,13 +415,13 @@ pub async fn Container::start(
       ports: published_ports(request, inspect),
       removed: false,
     }
+    if after_start is Some(hook) {
+      hook(container)
+    }
     step = Wait
     match request.effective_wait() {
       Some(strategy) => wait_until_ready(container, strategy)
       None => wait_until_running(container)
-    }
-    if after_start is Some(hook) {
-      hook(container)
     }
     container
   } catch {

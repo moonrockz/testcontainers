@@ -20,7 +20,7 @@ else on `localhost`.
 ## Container lifecycle
 
 ```text
-request --pull? --> create --> copy files --> start --> wait --> after_start --> running container
+request --pull? --> create --> copy files --> start --> after_start --> wait --> running container
 scope ends (success, error or cancellation) --> remove
 ```
 
