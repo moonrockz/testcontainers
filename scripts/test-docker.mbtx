@@ -36,6 +36,8 @@ async fn docker_packages() -> Array[String] {
   let entries = @fs.readdir(tests_dir)
   entries.sort()
   for entry in entries {
+    // Files such as moon.mod and README.md are not packages.
+    guard @fs.kind("\{tests_dir}/\{entry}") is Directory else { continue }
     let manifest = "\{tests_dir}/\{entry}/moon.pkg"
     guard @fs.exists(manifest) else { continue }
     if needs_docker(@fs.read_file(manifest).text()) {
