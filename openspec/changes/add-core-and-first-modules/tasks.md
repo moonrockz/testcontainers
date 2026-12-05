@@ -117,7 +117,7 @@ Beads: `testcontainers-3td.14`
 Beads: `testcontainers-3td.15`
 
 - [ ] 15.1 Run `mise run check` and `mise run test:docker` on Linux and macOS with Docker, and verify `docker ps -a --filter label=org.testcontainers` lists nothing after the runs.
-- [ ] 15.2 Update the root README status and module table, and verify `mise run validate` and `mise run openspec:validate` pass.
+- [x] 15.2 Update the root README status and module table, and verify `mise run validate` and `mise run openspec:validate` pass.
 
 ## Workflow follow-up
 
