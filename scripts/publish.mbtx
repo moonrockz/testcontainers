@@ -30,6 +30,7 @@ let publish_list : Array[(String, String)] = [
   ("pkgs/testcontainers-spark", "moonrockz/testcontainers-spark"),
   ("pkgs/testcontainers-artifactory", "moonrockz/testcontainers-artifactory"),
   ("pkgs/testcontainers-openartifact", "moonrockz/testcontainers-openartifact"),
+  ("pkgs/testcontainers-ollama", "moonrockz/testcontainers-ollama"),
 ]
 
 ///|

@@ -4,15 +4,15 @@
 
 Beads: `testcontainers-lhs.1`
 
-- [ ] 1.1 Scaffold `pkgs/testcontainers-ollama` like the other modules (moon.mod, LICENSE, `src/lib.mbt` with the version and its test, both READMEs), and add it to `moon.work`, `tests/moon.mod`, `scripts/versions.mbtx`, `scripts/publish.mbtx` and `scripts/release.mbtx`; verify `mise run validate` and `mise run test:scripts` pass.
+- [x] 1.1 Scaffold `pkgs/testcontainers-ollama` like the other modules (moon.mod, LICENSE, `src/lib.mbt` with the version and its test, both READMEs), and add it to `moon.work`, `tests/moon.mod`, `scripts/versions.mbtx`, `scripts/publish.mbtx` and `scripts/release.mbtx`; verify `mise run validate` and `mise run test:scripts` pass.
 
 ## 2. Pure package
 
 Beads: `testcontainers-lhs.2`
 
-- [ ] 2.1 Add `OllamaModel` with the name rule and the `latest` tag rule (OLL-2), and `OllamaRequest` with `with_image`, `with_model`, `with_models` and `with_pull_timeout`; pin `ollama/ollama:0.40.21`; verify unit tests on four targets for the scenarios Valid names, Invalid name and Same model twice.
-- [ ] 2.2 Add the container request (`11434/tcp`, readiness `GET /`, OLL-1), the pull request body, the pull answer check with `PullFailed` (OLL-3), and `OllamaConnection` with `base_url()` and `openai_url()` (OLL-4); verify unit tests on four targets for the scenario URLs, a 200 pull answer, and a 500 answer with an `error` field.
-- [ ] 2.3 Document the module, the pinned image and its size, the models chosen in code, the pull timeout, CPU-only use and the URLs in both READMEs, and add the module to the root README table and `tests/README.md`; verify the README examples compile and `mise run lint` passes.
+- [x] 2.1 Add `OllamaModel` with the name rule and the `latest` tag rule (OLL-2), and `OllamaRequest` with `with_image`, `with_model`, `with_models` and `with_pull_timeout`; pin `ollama/ollama:0.40.21`; verify unit tests on four targets for the scenarios Valid names, Invalid name and Same model twice.
+- [x] 2.2 Add the container request (`11434/tcp`, readiness `GET /`, OLL-1), the pull request body, the pull answer check with `PullFailed` (OLL-3), and `OllamaConnection` with `base_url()` and `openai_url()` (OLL-4); verify unit tests on four targets for the scenario URLs, a 200 pull answer, and a 500 answer with an `error` field.
+- [x] 2.3 Document the module, the pinned image and its size, the models chosen in code, the pull timeout, CPU-only use and the URLs in both READMEs, and add the module to the root README table and `tests/README.md`; verify the README examples compile and `mise run lint` passes.
 
 ## 3. Runtime
 

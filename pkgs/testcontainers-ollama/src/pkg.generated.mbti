@@ -1,0 +1,69 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonrockz/testcontainers-ollama"
+
+import {
+  "moonbitlang/core/debug",
+  "moonrockz/testcontainers",
+}
+
+// Values
+pub fn check_pulled(OllamaModel, Int32, String) -> Unit raise OllamaPullError
+
+pub let default_image : String
+
+pub fn default_pull_timeout() -> @testcontainers.Duration
+
+pub fn error_message(String) -> String
+
+pub let http_port : Int32
+
+pub let max_model_name_length : Int32
+
+pub fn pull_body(OllamaModel) -> Bytes
+
+pub fn version() -> String
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror OllamaPullError {
+  PullFailed(model~ : String, status~ : Int32, message~ : String)
+  PullTimedOut(model~ : String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) suberror OllamaSettingError {
+  InvalidModelName(String)
+}
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct OllamaConnection {
+  host : String
+  port : Int32
+  models : Array[String]
+}
+pub fn OllamaConnection::base_url(Self) -> String
+pub fn OllamaConnection::openai_url(Self) -> String
+
+#derive(Eq, @debug.Debug)
+type OllamaModel
+pub fn OllamaModel::OllamaModel(String) -> Self raise OllamaSettingError
+pub fn OllamaModel::full_name(Self) -> String
+pub fn OllamaModel::to_string(Self) -> String
+pub impl Show for OllamaModel
+
+#derive(Eq, @debug.Debug)
+type OllamaRequest
+pub fn OllamaRequest::OllamaRequest() -> Self
+pub fn OllamaRequest::image(Self) -> @testcontainers.ImageReference
+pub fn OllamaRequest::models(Self) -> ArrayView[OllamaModel]
+pub fn OllamaRequest::pull_timeout(Self) -> @testcontainers.Duration
+pub fn OllamaRequest::to_container_request(Self) -> @testcontainers.ContainerRequest
+pub fn OllamaRequest::with_image(Self, @testcontainers.ImageReference) -> Self
+pub fn OllamaRequest::with_model(Self, OllamaModel) -> Self
+pub fn OllamaRequest::with_models(Self, ArrayView[OllamaModel]) -> Self
+pub fn OllamaRequest::with_pull_timeout(Self, @testcontainers.Duration) -> Self
+
+// Type aliases
+
+// Traits
