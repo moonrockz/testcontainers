@@ -61,7 +61,7 @@ Beads: `testcontainers-3td.7`
 
 Beads: `testcontainers-3td.8`
 
-- [ ] 8.1 Add a test helper in `tests/` that checks that a module README names the same image tag as the module code, and verify it fails when the two differ.
+- [x] 8.1 Add a test helper in `tests/` that checks that a module README names the same image tag as the module code, and verify it fails when the two differ.
 
 ## 9. PostgreSQL module
 
