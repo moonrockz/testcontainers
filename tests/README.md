@@ -6,8 +6,10 @@ is never published.
 | Folder | What it tests | Needs Docker |
 | --- | --- | --- |
 | `support` | Helpers for the other test packages | No |
+| `docker-support` | `with_docker`, which skips a test or fails it when no Docker Engine answers | No |
+| `engine-native` | Checks of the engine package with system tools, such as `tar -t` | No |
 | `core-laws` | Property laws of the parsers and the HTTP codec | No |
-| `core-acceptance` | Endpoint discovery scenarios (moonspec) | No |
+| `core-acceptance` | Scenarios that need no Docker Engine: endpoint discovery (moonspec) and a socket that refuses connections | No |
 | `core-docker-acceptance` | The scenarios of the core specs against a real Docker Engine | Yes |
 | `<module>-acceptance` | The scenarios of each container module against a real Docker Engine | Yes |
 

@@ -28,9 +28,9 @@ Beads: `testcontainers-3td.3`
 
 Beads: `testcontainers-3td.4`
 
-- [ ] 4.1 Add `Endpoint` parsing and the pure endpoint-order function that takes the environment, the properties text and the existing socket paths as inputs, and verify each scenario of core/docker-endpoint on four targets.
-- [ ] 4.2 Add the `runtime` package (native only, with the reason in `moon.pkg`), the Unix-socket C stub with `RawFdStream`, and the TCP transport, and verify a native test that pings Docker through each endpoint kind.
-- [ ] 4.3 Add `DockerNotAvailable` reporting and verify the "Nothing found" and "Engine does not answer" scenarios in `tests/core-acceptance/`.
+- [x] 4.1 Add `Endpoint` parsing and the pure endpoint-order function that takes the environment, the properties text and the existing socket paths as inputs, and verify each scenario of core/docker-endpoint on four targets.
+- [x] 4.2 Add the `runtime` package (native only, with the reason in `moon.pkg`), the Unix-socket C stub with `RawFdStream`, and the TCP transport, and verify a native test that pings Docker through each endpoint kind.
+- [x] 4.3 Add `DockerNotAvailable` reporting and verify the "Nothing found" and "Engine does not answer" scenarios in `tests/core-acceptance/`.
 
 ## 5. Container lifecycle
 

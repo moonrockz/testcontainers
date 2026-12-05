@@ -1,0 +1,10 @@
+import {
+  "moonrockz/testcontainers" @tc,
+  "moonrockz/testcontainers/runtime",
+  "moonrockz/testcontainers-tests/support",
+  "moonbitlang/core/env",
+}
+
+// The runtime runs on native only.
+
+supported_targets = "native"

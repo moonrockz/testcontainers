@@ -6,9 +6,17 @@ import {
 }
 
 // Values
+pub fn container_host(Endpoint, (String) -> String?) -> String
+
 pub fn default_poll_interval() -> Duration
 
+pub fn default_socket_paths(String?) -> Array[String]
+
 pub fn default_startup_timeout() -> Duration
+
+pub fn discover_endpoint(DiscoveryInput) -> Discovery raise
+
+pub fn property_value(String, String) -> String?
 
 pub let reserved_label_prefix : String
 
@@ -26,8 +34,20 @@ pub(all) suberror ContainerPathError {
 }
 
 #derive(Eq, @debug.Debug)
+pub(all) suberror DockerNotAvailable {
+  NoEndpointFound(tried~ : Array[String])
+  EngineDoesNotAnswer(endpoint~ : String, reason~ : String)
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) suberror DurationError {
   NegativeDuration(Int32)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) suberror EndpointError {
+  MalformedEndpoint(input~ : String, reason~ : String)
+  UnsupportedEndpoint(input~ : String, reason~ : String)
 }
 
 #derive(Eq, @debug.Debug)
@@ -148,12 +168,40 @@ pub fn ContainerRequest::with_network(Self, NetworkName, aliases? : ArrayView[Ne
 pub fn ContainerRequest::with_pull_policy(Self, PullPolicy) -> Self
 pub fn ContainerRequest::with_wait(Self, WaitStrategy) -> Self
 
+#derive(Eq, @debug.Debug)
+pub(all) struct Discovery {
+  endpoint : Endpoint
+  source : EndpointSource
+}
+
+pub(all) struct DiscoveryInput {
+  env : (String) -> String?
+  properties : String?
+  exists : (String) -> Bool
+}
+
 #derive(Compare, Eq, Hash, @debug.Debug)
 type Duration
 pub fn Duration::Duration(Int32) -> Self raise DurationError
 pub fn Duration::milliseconds(Self) -> Int32
 pub fn Duration::seconds(Int32) -> Self raise DurationError
 pub impl Show for Duration
+
+#derive(Eq, @debug.Debug)
+pub enum Endpoint {
+  UnixSocket(String)
+  TcpHost(host~ : String, port~ : Int32)
+}
+pub fn Endpoint::parse(String) -> Self raise EndpointError
+pub fn Endpoint::to_string(Self) -> String
+pub impl Show for Endpoint
+
+#derive(Eq, @debug.Debug)
+pub(all) enum EndpointSource {
+  DockerHostVariable
+  PropertiesFile
+  DefaultSocket
+}
 
 #derive(Compare, Eq, Hash, @debug.Debug)
 type EnvName
