@@ -16,8 +16,9 @@ async test "system tar lists the archive" {
   let listing = @process.run("tar", ["-tf", path], stdout=Collect).stdout_text()
   let names : Array[String] = listing
     .split("\n")
+    // tar on Windows ends each line with CRLF.
+    .map(line => line.trim_end(chars="\r").to_owned())
     .filter(line => !line.is_empty())
-    .map(line => line.to_owned())
     .collect()
   assert_eq(names, [
     "etc/app/config.yml",
