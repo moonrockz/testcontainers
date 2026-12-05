@@ -105,9 +105,10 @@ jobs:
         run: |
           # Ryuk stops 10 seconds after its last connection closes.
           sleep 15
-          containers="$(docker ps -aq --filter label=org.testcontainers)$(docker ps -aq --filter label=org.testcontainers.ryuk)"
+          containers=$(docker ps -aq --filter label=org.testcontainers)
+          reapers=$(docker ps -aq --filter label=org.testcontainers.ryuk)
           networks=$(docker network ls -q --filter label=org.testcontainers)
-          if [ -n "$containers$networks" ]; then
+          if [ -n "$containers$reapers$networks" ]; then
             docker ps -a --filter label=org.testcontainers
             docker network ls --filter label=org.testcontainers
             echo "::error::Test containers or networks are left after the run"
