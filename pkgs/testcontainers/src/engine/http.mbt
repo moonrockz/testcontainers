@@ -73,6 +73,14 @@ pub fn HttpResponse::text(self : HttpResponse) -> String {
 }
 
 ///|
+/// All headers in the order received. A name can occur more than once, such as `Set-Cookie`.
+pub fn HttpResponse::headers(
+  self : HttpResponse,
+) -> ArrayView[(String, String)] {
+  self.headers
+}
+
+///|
 /// The value of the first header with this name, compared without letter case.
 pub fn HttpResponse::header(self : HttpResponse, name : String) -> String? {
   let wanted = name.to_lower()

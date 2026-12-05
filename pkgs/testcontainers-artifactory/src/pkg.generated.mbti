@@ -1,0 +1,100 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonrockz/testcontainers-artifactory"
+
+import {
+  "moonbitlang/core/debug",
+  "moonrockz/testcontainers",
+}
+
+// Values
+pub let admin_password : String
+
+pub let admin_user : String
+
+pub fn basic_authorization(String, String) -> String
+
+pub fn check_eula_accepted(Int32, String) -> Unit raise ArtifactoryError
+
+pub let database_alias : String
+
+pub let database_name : String
+
+pub fn database_request(@testcontainers.NetworkName) -> @testcontainers.ContainerRequest raise
+
+pub let default_jcr_image : String
+
+pub let default_oss_image : String
+
+pub fn environment(Bytes) -> Array[(String, String)] raise ArtifactoryError
+
+pub fn eula_accept_headers() -> Array[(String, String)]
+
+pub let eula_accept_route : String
+
+pub let example_repository : String
+
+pub fn hex(BytesView) -> String
+
+pub let http_port : Int32
+
+pub let key_bytes : Int32
+
+pub fn[R : ArtifactoryRequest] server_request(R, @testcontainers.NetworkName, Bytes) -> @testcontainers.ContainerRequest raise
+
+pub fn startup_timeout() -> @testcontainers.Duration
+
+pub fn version() -> String
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror ArtifactoryError {
+  EulaNotAccepted(image~ : String)
+  EulaAcceptFailed(status~ : Int32, message~ : String)
+  WrongKeyBytes(Int32)
+}
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct ArtifactoryConnection {
+  host : String
+  port : Int32
+  edition : Edition
+  admin_user : String
+  admin_password : String
+}
+pub fn ArtifactoryConnection::api_url(Self) -> String
+pub fn ArtifactoryConnection::base_url(Self) -> String
+pub fn ArtifactoryConnection::repository_url(Self) -> String
+
+#derive(Eq, @debug.Debug)
+type ArtifactoryJcrRequest
+pub fn ArtifactoryJcrRequest::ArtifactoryJcrRequest() -> Self
+pub fn ArtifactoryJcrRequest::accept_eula(Self) -> Self
+pub fn ArtifactoryJcrRequest::eula_accepted(Self) -> Bool
+pub fn ArtifactoryJcrRequest::with_image(Self, @testcontainers.ImageReference) -> Self
+pub fn ArtifactoryJcrRequest::with_startup_timeout(Self, @testcontainers.Duration) -> Self
+pub impl ArtifactoryRequest for ArtifactoryJcrRequest
+
+#derive(Eq, @debug.Debug)
+type ArtifactoryOssRequest
+pub fn ArtifactoryOssRequest::ArtifactoryOssRequest() -> Self
+pub fn ArtifactoryOssRequest::with_image(Self, @testcontainers.ImageReference) -> Self
+pub fn ArtifactoryOssRequest::with_startup_timeout(Self, @testcontainers.Duration) -> Self
+pub impl ArtifactoryRequest for ArtifactoryOssRequest
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Edition {
+  Oss
+  Jcr
+}
+pub fn Edition::license(Self) -> String
+
+// Type aliases
+
+// Traits
+pub(open) trait ArtifactoryRequest {
+  fn image(Self) -> @testcontainers.ImageReference
+  fn edition(Self) -> Edition
+  fn check_startable(Self) -> Unit raise ArtifactoryError
+  fn startup_timeout(Self) -> @testcontainers.Duration
+}

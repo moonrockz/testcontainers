@@ -131,6 +131,37 @@ test "a POST without a body sends a zero length" {
 }
 
 ///|
+test "repeated headers keep their order" {
+  let response = complete(
+    b"HTTP/1.1 200 OK\r\nSet-Cookie: oa_session=s1; Path=/; HttpOnly\r\nSet-Cookie: oa_csrf=c1; Path=/\r\nContent-Length: 0\r\n\r\n",
+  )
+  let cookies = response
+    .headers()
+    .iter()
+    .filter(h => h.0.to_lower() == "set-cookie")
+    .map(h => h.1)
+    .collect()
+  assert_eq(cookies, ["oa_session=s1; Path=/; HttpOnly", "oa_csrf=c1; Path=/"])
+  assert_eq(
+    response.header("set-cookie"),
+    Some("oa_session=s1; Path=/; HttpOnly"),
+  )
+}
+
+///|
+test "extra request headers follow the fixed headers" {
+  let request = @utf8.decode_lossy(
+    @engine.encode_request(Get, "/api", host="localhost:80", headers=[
+      ("Cookie", "a=1"),
+      ("X-CSRF-Token", "t"),
+    ]),
+  )
+  assert_eq(
+    request, "GET /api HTTP/1.1\r\nHost: localhost:80\r\nUser-Agent: testcontainers-moonbit\r\nConnection: close\r\nCookie: a=1\r\nX-CSRF-Token: t\r\n\r\n",
+  )
+}
+
+///|
 test "a HEAD response has no body" {
   let data = b"HTTP/1.1 200 OK\r\nContent-Length: 1234\r\n\r\n"
   guard @engine.decode_response(data, head_request=true)

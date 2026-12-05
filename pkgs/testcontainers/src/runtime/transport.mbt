@@ -97,6 +97,7 @@ async fn exchange(
   endpoint : @tc.Endpoint,
   request : @engine.EngineRequest,
   host_header~ : String = "docker",
+  extra_headers~ : ArrayView[(String, String)] = [],
 ) -> @engine.HttpResponse {
   let connection = Connection::open(endpoint)
   defer connection.close()
@@ -104,6 +105,7 @@ async fn exchange(
     Some(content_type) => [("Content-Type", content_type)]
     None => []
   }
+  headers.append(extra_headers.to_owned())
   connection.write(
     @engine.encode_request(
       request.verb,

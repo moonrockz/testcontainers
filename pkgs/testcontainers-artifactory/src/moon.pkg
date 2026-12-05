@@ -1,0 +1,11 @@
+import {
+  "moonrockz/testcontainers" @tc,
+  "moonrockz/testcontainers-postgres" @postgres,
+  "moonbitlang/core/encoding/base64",
+  "moonbitlang/core/encoding/utf8",
+}
+
+import {
+  "moonrockz/testcontainers-artifactory" @artifactory,
+  "moonrockz/testcontainers" @tc,
+} for "test"

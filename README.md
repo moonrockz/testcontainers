@@ -20,6 +20,9 @@ change waits for review and a Linux CI run with Docker. The first release is 0.1
 | `moonrockz/testcontainers-s3` | [`pkgs/testcontainers-s3`](pkgs/testcontainers-s3/README.mbt.md) | S3-compatible object storage (`adobe/s3mock:4.12.4`, `rustfs/rustfs:1.0.7`) |
 | `moonrockz/testcontainers-nginx` | [`pkgs/testcontainers-nginx`](pkgs/testcontainers-nginx/README.mbt.md) | NGINX (`nginx:1.29.8-alpine`) |
 | `moonrockz/testcontainers-spark` | [`pkgs/testcontainers-spark`](pkgs/testcontainers-spark/README.mbt.md) | Apache Spark with Spark Connect (`apache/spark:4.3.0`) |
+| `moonrockz/testcontainers-artifactory` | [`pkgs/testcontainers-artifactory`](pkgs/testcontainers-artifactory/README.mbt.md) | JFrog Artifactory OSS and JFrog Container Registry, with PostgreSQL (`releases-docker.jfrog.io/jfrog/artifactory-oss:7.161.26`, `releases-docker.jfrog.io/jfrog/artifactory-jcr:7.161.26`) |
+| `moonrockz/testcontainers-openartifact` | [`pkgs/testcontainers-openartifact`](pkgs/testcontainers-openartifact/README.mbt.md) | OpenArtifact with PostgreSQL (`ghcr.io/openartifact/openartifact:0.26.0`) |
+| `moonrockz/testcontainers-ollama` | [`pkgs/testcontainers-ollama`](pkgs/testcontainers-ollama/README.mbt.md) | Ollama, with models pulled at start (`ollama/ollama:0.40.21`) |
 
 Each module has a pure package for wasm, wasm-gc, js and native, and a `runtime` package that starts
 containers. The `runtime` packages need the native target and a Docker Engine.
