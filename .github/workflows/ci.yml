@@ -100,7 +100,22 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - run: docker version
+      - name: Show disk space before the tests
+        run: |
+          df -h /
+          docker system df
       - run: mise run test:docker
+      - name: Show disk space after the tests
+        if: always()
+        run: |
+          df -h /
+          docker system df
+          # The test images take many gigabytes (issue #3). Warn before the disk is full.
+          free_kb=$(df --output=avail -k / | tail -1)
+          if [ "$free_kb" -lt $((10 * 1024 * 1024)) ]; then
+            free_gib=$((free_kb / 1024 / 1024))
+            echo "::warning::Only ${free_gib} GiB of disk space is free after the Docker tests (issue #3)"
+          fi
       - name: Check that no test container or network is left
         run: |
           # Ryuk stops 10 seconds after its last connection closes.
