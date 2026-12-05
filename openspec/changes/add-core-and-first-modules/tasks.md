@@ -11,10 +11,10 @@ Beads: `testcontainers-3td.1`
 
 Beads: `testcontainers-3td.2`
 
-- [ ] 2.1 Add `ImageReference`, `ExposedPort`, `Protocol`, `EnvName`, `LabelKey`, `ContainerPath`, `FileMode`, `NetworkAlias` and `Duration` with smart constructors and typed `suberror`s, and verify unit tests on four targets test each rule on each side of its limit (core/container-requests, core/networks).
-- [ ] 2.2 Add `ContainerRequest` with immutable builder methods, `PullPolicy` and the reserved-label check, and verify the tests for "Immutable requests" and "Reserved label" pass on four targets.
-- [ ] 2.3 Add property laws in `tests/core-laws/` for the image reference and port parsers (parse of a printed value gives the same value), with explicit seeds, and verify `mise run test` passes.
-- [ ] 2.4 Document requests in `pkgs/testcontainers/README.mbt.md` with `mbt check` examples and verify `moon check` runs them.
+- [x] 2.1 Add `ImageReference`, `ExposedPort`, `Protocol`, `EnvName`, `LabelKey`, `ContainerPath`, `FileMode`, `NetworkAlias` and `Duration` with smart constructors and typed `suberror`s, and verify unit tests on four targets test each rule on each side of its limit (core/container-requests, core/networks).
+- [x] 2.2 Add `ContainerRequest` with immutable builder methods, `PullPolicy` and the reserved-label check, and verify the tests for "Immutable requests" and "Reserved label" pass on four targets.
+- [x] 2.3 Add property laws in `tests/core-laws/` for the image reference and port parsers (parse of a printed value gives the same value), with explicit seeds, and verify `mise run test` passes.
+- [x] 2.4 Document requests in `pkgs/testcontainers/README.mbt.md` with `mbt check` examples and verify `moon check` runs them.
 
 ## 3. Engine API messages and HTTP/1.1 codec
 

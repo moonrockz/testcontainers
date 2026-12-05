@@ -1,12 +1,289 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "moonrockz/testcontainers"
 
+import {
+  "moonbitlang/core/debug",
+}
+
 // Values
+pub fn default_poll_interval() -> Duration
+
+pub fn default_startup_timeout() -> Duration
+
+pub let reserved_label_prefix : String
+
 pub fn version() -> String
 
 // Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror CommandLineError {
+  EmptyCommandLine
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) suberror ContainerPathError {
+  InvalidContainerPath(String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) suberror DurationError {
+  NegativeDuration(Int32)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) suberror EnvNameError {
+  InvalidEnvName(String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) suberror FileModeError {
+  FileModeOutOfRange(Int32)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) suberror HttpPathError {
+  InvalidHttpPath(String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) suberror ImageReferenceError {
+  EmptyImageReference
+  UpperCaseRepository(String)
+  InvalidImageName(String)
+  InvalidTag(input~ : String, tag~ : String)
+  InvalidDigest(input~ : String, digest~ : String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) suberror LabelKeyError {
+  EmptyLabelKey
+  ReservedLabelKey(String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) suberror NetworkAliasError {
+  InvalidNetworkAlias(String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) suberror NetworkNameError {
+  InvalidNetworkName(String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) suberror PortError {
+  PortOutOfRange(Int32)
+  MalformedPort(String)
+  UnknownProtocol(String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) suberror WaitStrategyError {
+  EmptyLogText
+  LogTimesOutOfRange(Int32)
+  EmptyAllOf
+  InvalidStatusRange(low~ : Int32, high~ : Int32)
+}
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+type AcceptedStatus
+pub fn AcceptedStatus::AcceptedStatus(Int32, Int32) -> Self raise WaitStrategyError
+pub fn AcceptedStatus::any() -> Self
+pub fn AcceptedStatus::contains(Self, Int32) -> Bool
+pub fn AcceptedStatus::success() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum CheckResult {
+  Satisfied
+  Unsatisfied
+  Impossible(String)
+}
+
+#derive(Eq, @debug.Debug)
+type CommandLine
+pub fn CommandLine::CommandLine(ArrayView[String]) -> Self raise CommandLineError
+pub fn CommandLine::arguments(Self) -> Array[String]
+pub impl Show for CommandLine
+
+#derive(Eq, @debug.Debug)
+type ContainerFile
+pub fn ContainerFile::ContainerFile(ContainerPath, Bytes, mode? : FileMode) -> Self
+pub fn ContainerFile::content(Self) -> Bytes
+pub fn ContainerFile::mode(Self) -> FileMode
+pub fn ContainerFile::path(Self) -> ContainerPath
+
+#derive(Compare, Eq, Hash, @debug.Debug)
+type ContainerPath
+pub fn ContainerPath::ContainerPath(String) -> Self raise ContainerPathError
+pub fn ContainerPath::to_string(Self) -> String
+pub impl Show for ContainerPath
+
+#derive(Eq, @debug.Debug)
+type ContainerRequest
+pub fn ContainerRequest::ContainerRequest(ImageReference) -> Self
+pub fn ContainerRequest::command(Self) -> CommandLine?
+pub fn ContainerRequest::effective_wait(Self) -> WaitStrategy?
+pub fn ContainerRequest::entrypoint(Self) -> CommandLine?
+pub fn ContainerRequest::env(Self) -> ArrayView[(EnvName, String)]
+pub fn ContainerRequest::env_value(Self, EnvName) -> String?
+pub fn ContainerRequest::exposed_ports(Self) -> ArrayView[ExposedPort]
+pub fn ContainerRequest::files(Self) -> ArrayView[ContainerFile]
+pub fn ContainerRequest::from_image(String) -> Self raise ImageReferenceError
+pub fn ContainerRequest::image(Self) -> ImageReference
+pub fn ContainerRequest::labels(Self) -> ArrayView[(LabelKey, String)]
+pub fn ContainerRequest::networks(Self) -> ArrayView[NetworkAttachment]
+pub fn ContainerRequest::pull_policy(Self) -> PullPolicy
+pub fn ContainerRequest::wait(Self) -> WaitStrategy?
+pub fn ContainerRequest::with_command(Self, CommandLine) -> Self
+pub fn ContainerRequest::with_entrypoint(Self, CommandLine) -> Self
+pub fn ContainerRequest::with_env(Self, EnvName, String) -> Self
+pub fn ContainerRequest::with_env_text(Self, String, String) -> Self raise EnvNameError
+pub fn ContainerRequest::with_exposed_port(Self, ExposedPort) -> Self
+pub fn ContainerRequest::with_exposed_port_text(Self, String) -> Self raise PortError
+pub fn ContainerRequest::with_file(Self, ContainerFile) -> Self
+pub fn ContainerRequest::with_label(Self, LabelKey, String) -> Self
+pub fn ContainerRequest::with_label_text(Self, String, String) -> Self raise LabelKeyError
+pub fn ContainerRequest::with_network(Self, NetworkName, aliases? : ArrayView[NetworkAlias]) -> Self
+pub fn ContainerRequest::with_pull_policy(Self, PullPolicy) -> Self
+pub fn ContainerRequest::with_wait(Self, WaitStrategy) -> Self
+
+#derive(Compare, Eq, Hash, @debug.Debug)
+type Duration
+pub fn Duration::Duration(Int32) -> Self raise DurationError
+pub fn Duration::milliseconds(Self) -> Int32
+pub fn Duration::seconds(Int32) -> Self raise DurationError
+pub impl Show for Duration
+
+#derive(Compare, Eq, Hash, @debug.Debug)
+type EnvName
+pub fn EnvName::EnvName(String) -> Self raise EnvNameError
+pub fn EnvName::to_string(Self) -> String
+pub impl Show for EnvName
+
+#derive(Compare, Eq, Hash, @debug.Debug)
+type ExposedPort
+pub fn ExposedPort::ExposedPort(Int32, protocol? : Protocol) -> Self raise PortError
+pub fn ExposedPort::number(Self) -> Int32
+pub fn ExposedPort::parse(String) -> Self raise PortError
+pub fn ExposedPort::protocol(Self) -> Protocol
+pub fn ExposedPort::to_string(Self) -> String
+pub impl Show for ExposedPort
+
+#derive(Eq, @debug.Debug)
+type FileMode
+pub fn FileMode::FileMode(Int32) -> Self raise FileModeError
+pub fn FileMode::bits(Self) -> Int32
+pub fn FileMode::executable() -> Self
+pub fn FileMode::regular() -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum HealthStatus {
+  NoHealthCheck
+  Starting
+  Healthy
+  Unhealthy
+}
+
+#derive(Eq, @debug.Debug)
+type HttpPath
+pub fn HttpPath::HttpPath(String) -> Self raise HttpPathError
+pub fn HttpPath::to_string(Self) -> String
+
+#derive(Eq, @debug.Debug)
+type ImageReference
+pub fn ImageReference::ImageReference(String) -> Self raise ImageReferenceError
+pub fn ImageReference::digest(Self) -> String?
+pub fn ImageReference::name(Self) -> String
+pub fn ImageReference::registry(Self) -> String?
+pub fn ImageReference::repository(Self) -> String
+pub fn ImageReference::tag(Self) -> String?
+pub fn ImageReference::to_string(Self) -> String
+pub fn ImageReference::version(Self) -> String
+pub impl Show for ImageReference
+
+#derive(Compare, Eq, Hash, @debug.Debug)
+type LabelKey
+pub fn LabelKey::LabelKey(String) -> Self raise LabelKeyError
+pub fn LabelKey::to_string(Self) -> String
+
+#derive(Compare, Eq, Hash, @debug.Debug)
+type NetworkAlias
+pub fn NetworkAlias::NetworkAlias(String) -> Self raise NetworkAliasError
+pub fn NetworkAlias::to_string(Self) -> String
+pub impl Show for NetworkAlias
+
+#derive(Eq, @debug.Debug)
+type NetworkAttachment
+pub fn NetworkAttachment::aliases(Self) -> ArrayView[NetworkAlias]
+pub fn NetworkAttachment::network(Self) -> NetworkName
+
+#derive(Compare, Eq, Hash, @debug.Debug)
+type NetworkName
+pub fn NetworkName::NetworkName(String) -> Self raise NetworkNameError
+pub fn NetworkName::to_string(Self) -> String
+pub impl Show for NetworkName
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Observation {
+  PortOpen(Bool)
+  LogText(String)
+  HttpStatus(Int32?)
+  Health(HealthStatus)
+  CommandExit(Int32)
+}
+
+#derive(Compare, Eq, Hash, @debug.Debug)
+pub(all) enum Protocol {
+  Tcp
+  Udp
+  Sctp
+}
+pub fn Protocol::to_string(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PullPolicy {
+  IfMissing
+  Always
+}
+
+#derive(Eq, @debug.Debug)
+pub enum WaitCheck {
+  ListeningPort(ExposedPort)
+  LogMessage(text~ : String, times~ : Int32)
+  Http(path~ : HttpPath, port~ : ExposedPort, accepted~ : AcceptedStatus)
+  HealthCheck
+  Command(CommandLine)
+}
+pub fn WaitCheck::describe(Self) -> String
+pub fn WaitCheck::evaluate(Self, Observation) -> CheckResult
+
+#derive(Eq, @debug.Debug)
+pub(all) enum WaitDecision {
+  Ready
+  KeepWaiting
+  TimedOut
+  Exited(Int32)
+  CannotSucceed(String)
+}
+
+#derive(Eq, @debug.Debug)
+type WaitKind
+
+#derive(Eq, @debug.Debug)
+type WaitStrategy
+pub fn WaitStrategy::all_of(ArrayView[Self], timeout? : Duration) -> Self raise WaitStrategyError
+pub fn WaitStrategy::checks(Self) -> Array[WaitCheck]
+pub fn WaitStrategy::command(CommandLine, timeout? : Duration) -> Self
+pub fn WaitStrategy::decide(Self, ArrayView[CheckResult], Duration, Int32?) -> WaitDecision
+pub fn WaitStrategy::health_check(timeout? : Duration) -> Self
+pub fn WaitStrategy::http(HttpPath, ExposedPort, accepted? : AcceptedStatus, timeout? : Duration) -> Self
+pub fn WaitStrategy::listening_port(ExposedPort, timeout? : Duration) -> Self
+pub fn WaitStrategy::log_message(String, times? : Int32, timeout? : Duration) -> Self raise WaitStrategyError
+pub fn WaitStrategy::poll_interval(Self) -> Duration
+pub fn WaitStrategy::timeout(Self) -> Duration
+pub fn WaitStrategy::with_poll_interval(Self, Duration) -> Self
+pub fn WaitStrategy::with_timeout(Self, Duration) -> Self
 
 // Type aliases
 
