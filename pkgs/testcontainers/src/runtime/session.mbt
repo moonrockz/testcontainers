@@ -1,12 +1,14 @@
 ///|
-/// A test session: the Docker client, the session identifier and labels, and the resources that the session
-/// created. When the session ends, it removes each resource that still exists.
+/// A test session: the Docker client, the session identifier and labels, the resource reaper, and the
+/// resources that the session created. When the session ends, it removes each resource that still exists.
 pub struct Session {
   client : DockerClient
   id : String
   labels : Array[(String, String)]
   priv containers : Array[String]
   priv networks : Array[String]
+  priv mut network_counter : Int32
+  priv mut reaper : Reaper?
   priv mut closed : Bool
 }
 
@@ -26,24 +28,38 @@ pub fn new_session_id() -> String raise {
 }
 
 ///|
-/// Starts a session: finds the Docker Engine, checks that it answers, and makes the identifier.
+/// Starts a session: finds the Docker Engine, checks that it answers, makes the identifier and starts the
+/// resource reaper as the environment says.
 pub async fn Session::start() -> Session {
-  let client = connect()
-  Session::for_client(client)
+  Session::open(connect())
 }
 
 ///|
-/// Starts a session that uses `client`.
-pub fn Session::for_client(client : DockerClient) -> Session raise {
+/// Starts a session that uses `client`. The reaper settings come from the environment unless `reaper` is
+/// given.
+pub async fn Session::open(
+  client : DockerClient,
+  reaper? : @tc.ReaperSettings,
+) -> Session {
+  let settings = match reaper {
+    Some(settings) => settings
+    None => @tc.ReaperSettings::from_env(@env.get_env_var)
+  }
   let id = new_session_id()
-  {
+  let session = {
     client,
     id,
     labels: @tc.session_labels(id),
     containers: [],
     networks: [],
+    network_counter: 0,
+    reaper: None,
     closed: false,
   }
+  if !settings.disabled {
+    session.reaper = Some(start_reaper(client, id, settings))
+  }
+  session
 }
 
 ///|
@@ -59,6 +75,12 @@ pub fn Session::id(self : Session) -> String {
 }
 
 ///|
+/// The resource reaper of the session, or `None` when it is disabled.
+pub fn Session::reaper(self : Session) -> Reaper? {
+  self.reaper
+}
+
+///|
 fn Session::track_container(self : Session, id : String) -> Unit {
   self.containers.push(id)
 }
@@ -66,6 +88,22 @@ fn Session::track_container(self : Session, id : String) -> Unit {
 ///|
 fn Session::forget_container(self : Session, id : String) -> Unit {
   self.containers.retain(c => c != id)
+}
+
+///|
+fn Session::track_network(self : Session, id : String) -> Unit {
+  self.networks.push(id)
+}
+
+///|
+fn Session::forget_network(self : Session, id : String) -> Unit {
+  self.networks.retain(n => n != id)
+}
+
+///|
+fn Session::next_network_number(self : Session) -> Int32 {
+  self.network_counter += 1
+  self.network_counter
 }
 
 ///|
@@ -84,7 +122,7 @@ async fn remove_network(client : DockerClient, id : String) -> Unit {
 
 ///|
 /// Ends the session: removes each container and then each network that the session created and that still
-/// exists. It removes all that it can, and then raises the first error.
+/// exists, and then closes the reaper. It removes all that it can, and then raises the first error.
 pub async fn Session::close(self : Session) -> Unit {
   if self.closed {
     return
@@ -103,6 +141,11 @@ pub async fn Session::close(self : Session) -> Unit {
     }
   }
   self.networks.clear()
+  if self.reaper is Some(reaper) {
+    reaper.close() catch {
+      error => if first_error is None { first_error = Some(error) }
+    }
+  }
   if first_error is Some(error) {
     raise error
   }

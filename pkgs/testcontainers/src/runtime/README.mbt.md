@@ -94,3 +94,49 @@ test "the failure example compiles" {
   let _ = start_or_report
 }
 ```
+
+## Resource reaper
+
+Each session starts one Ryuk container (`testcontainers/ryuk:0.14.0`) and registers the filter
+`label=org.testcontainers.session-id=<session id>` with it. The connection stays open until the session
+ends. When the test process stops without cleanup, the connection closes, and Ryuk removes the containers
+and networks of the session after 10 seconds.
+
+| Variable | Effect |
+| --- | --- |
+| `TESTCONTAINERS_RYUK_DISABLED=true` | No Ryuk container. Scoped use still removes each container. |
+| `TESTCONTAINERS_RYUK_CONTAINER_IMAGE` | The Ryuk image to use |
+| `TESTCONTAINERS_RYUK_CONTAINER_PRIVILEGED=true` | Ryuk runs privileged |
+| `TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE` | The Docker socket on the Docker host that Ryuk mounts (default `/var/run/docker.sock`) |
+
+When Ryuk does not start or does not send `ACK` in 10 seconds, the session start raises `ReaperFailed`,
+and its message names `TESTCONTAINERS_RYUK_DISABLED`.
+
+## Networks
+
+`with_network` creates a bridge network with a unique name and the session labels, and removes it when the
+body ends. Containers on the network reach each other by their aliases:
+
+```mbt check
+///|
+async fn reach_by_alias(session : @runtime.Session) -> String {
+  @runtime.with_network(session, network => {
+    let database = @tc.ContainerRequest::from_image("alpine:3.22")
+      .with_command(@tc.CommandLine(["sleep", "60"]))
+      .with_network(network.name(), aliases=[@tc.NetworkAlias("db")])
+    let client = @tc.ContainerRequest::from_image("alpine:3.22")
+      .with_command(@tc.CommandLine(["sleep", "60"]))
+      .with_network(network.name())
+    @runtime.with_container(session, database, _ => {
+      @runtime.with_container(session, client, other => {
+        other.exec(@tc.CommandLine(["getent", "hosts", "db"])).stdout
+      })
+    })
+  })
+}
+
+///|
+test "the network example compiles" {
+  let _ = reach_by_alias
+}
+```

@@ -118,6 +118,7 @@ pub(all) struct CreateSpec {
   privileged : Bool
   network : EndpointSpec?
   healthcheck : HealthcheckSpec?
+  auto_remove : Bool
 }
 
 #derive(Eq, @debug.Debug)

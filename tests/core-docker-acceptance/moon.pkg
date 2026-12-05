@@ -4,11 +4,13 @@ import {
   "moonrockz/testcontainers/runtime",
   "moonrockz/testcontainers-tests/docker-support" @docker,
   "moonbitlang/core/async",
+  "moonbitlang/core/async/process",
   "moonbitlang/core/async/raw_fd",
   "moonbitlang/core/async/socket",
   "moonbitlang/core/async/types",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/env",
+  "moonbitlang/core/json",
 } for "test"
 
 // Needs a Docker Engine

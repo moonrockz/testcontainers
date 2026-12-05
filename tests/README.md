@@ -6,6 +6,7 @@ is never published.
 | Folder | What it tests | Needs Docker |
 | --- | --- | --- |
 | `support` | Helpers for the other test packages | No |
+| `reaper-child` | A program that the reaper test starts and kills | No |
 | `docker-support` | `with_docker`, which skips a test or fails it when no Docker Engine answers | No |
 | `engine-native` | Checks of the engine package with system tools, such as `tar -t` | No |
 | `core-laws` | Property laws of the parsers and the HTTP codec | No |

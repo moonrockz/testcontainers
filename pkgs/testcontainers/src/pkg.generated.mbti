@@ -10,7 +10,11 @@ pub let base_label : String
 
 pub fn container_host(Endpoint, (String) -> String?) -> String
 
+pub let default_docker_socket : String
+
 pub fn default_poll_interval() -> Duration
+
+pub let default_ryuk_image : String
 
 pub fn default_socket_paths(String?) -> Array[String]
 
@@ -23,6 +27,8 @@ pub fn last_lines(String, Int32) -> Array[String]
 pub fn property_value(String, String) -> String?
 
 pub let reserved_label_prefix : String
+
+pub fn ryuk_filter_line(String) -> String
 
 pub fn session_id_from_bytes(BytesView) -> String raise SessionIdError
 
@@ -324,6 +330,15 @@ pub(all) enum PullPolicy {
   IfMissing
   Always
 }
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ReaperSettings {
+  disabled : Bool
+  image : ImageReference
+  privileged : Bool
+  socket_path : String
+}
+pub fn ReaperSettings::from_env((String) -> String?) -> Self raise ImageReferenceError
 
 #derive(Eq, @debug.Debug)
 pub enum WaitCheck {

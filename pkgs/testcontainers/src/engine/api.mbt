@@ -119,6 +119,8 @@ pub(all) struct CreateSpec {
   privileged : Bool
   network : EndpointSpec?
   healthcheck : HealthcheckSpec?
+  /// The Docker Engine removes the container when it exits.
+  auto_remove : Bool
 }
 
 ///|
@@ -146,6 +148,9 @@ pub fn container_create(spec : CreateSpec) -> EngineRequest {
     } else {
       Json::boolean(false)
     },
+  }
+  if spec.auto_remove {
+    host_config["AutoRemove"] = Json::boolean(true)
   }
   if !spec.binds.is_empty() {
     host_config["Binds"] = strings(spec.binds)

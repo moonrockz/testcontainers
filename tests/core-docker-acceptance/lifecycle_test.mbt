@@ -25,7 +25,7 @@ async fn in_session(
   body : async (@runtime.Session) -> Unit,
 ) -> Unit {
   @docker.with_docker(name, client => {
-    let session = @runtime.Session::for_client(client)
+    let session = @runtime.Session::open(client)
     defer @async.protect_from_cancel(() => session.close() catch { _ => () })
     body(session)
   })

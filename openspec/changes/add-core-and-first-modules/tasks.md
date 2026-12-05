@@ -52,10 +52,10 @@ Beads: `testcontainers-3td.6`
 
 Beads: `testcontainers-3td.7`
 
-- [ ] 7.1 Add `Session` with the identifier, the labels and `with_session`, and verify the "Session labels" and "Two sessions" scenarios.
-- [ ] 7.2 Add the Ryuk start, the filter registration and the settings from the environment, and verify the "Reaper registered", "Reaper disabled" and "No acknowledgement" scenarios.
+- [x] 7.1 Add `Session` with the identifier, the labels and `with_session`, and verify the "Session labels" and "Two sessions" scenarios.
+- [x] 7.2 Add the Ryuk start, the filter registration and the settings from the environment, and verify the "Reaper registered", "Reaper disabled" and "No acknowledgement" scenarios.
 - [ ] 7.3 Add a native test that starts a child process with a session, kills it, and checks that Ryuk removes its container, and verify it passes in the `docker` CI job.
-- [ ] 7.4 Add `Network` and network attachments with aliases, and verify the "Reach by alias" and "Network removed" scenarios.
+- [x] 7.4 Add `Network` and network attachments with aliases, and verify the "Reach by alias" and "Network removed" scenarios.
 
 ## 8. Shared module checks
 

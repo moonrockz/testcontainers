@@ -168,6 +168,7 @@ test "container create body" {
     privileged: false,
     network: Some({ network: "net1", aliases: ["db"], }),
     healthcheck: Some({ command: ["pg_isready"], interval_ms: 500, retries: 3, }),
+    auto_remove: false,
   })
   assert_eq(request.target, "/v1.44/containers/create")
   guard request.body is Some(body) else { fail("no body") }

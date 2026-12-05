@@ -266,6 +266,7 @@ pub fn create_spec(
       interval_ms: probe.interval().milliseconds(),
       retries: probe.retries(),
     }),
+    auto_remove: false,
   }
 }
 
@@ -278,12 +279,13 @@ async fn pull_image(client : DockerClient, image : @tc.ImageReference) -> Unit {
 }
 
 ///|
+/// Pulls `image` when `policy` requires it.
 async fn ensure_image(
   client : DockerClient,
-  request : @tc.ContainerRequest,
+  image : @tc.ImageReference,
+  policy : @tc.PullPolicy,
 ) -> Unit {
-  let image = request.image()
-  match request.pull_policy() {
+  match policy {
     Always => pull_image(client, image)
     IfMissing => {
       let found = client.send(@engine.image_inspect(image.to_string()))
@@ -390,7 +392,7 @@ pub async fn Container::start(
   let mut step = Pull
   let mut created : String? = None
   try {
-    ensure_image(client, request)
+    ensure_image(client, request.image(), request.pull_policy())
     step = Create
     let response = client.send(
       @engine.container_create(create_spec(request, session.labels)),
