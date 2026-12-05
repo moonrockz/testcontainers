@@ -200,3 +200,22 @@ async test "Timeout" {
     )
   })
 }
+
+///|
+async test "Command that does not end" {
+  in_session("Command that does not end", session => {
+    // The probe command runs longer than the whole timeout. The start must still end at the timeout.
+    let request = shell("sleep 60").with_wait(
+      @tc.WaitStrategy::command(
+        @tc.CommandLine(["sleep", "300"]),
+        timeout=@tc.Duration::seconds(2),
+      ),
+    )
+    let (error, elapsed) = failed_start(session, request)
+    guard error is @runtime.NotReady(elapsed_ms~, ..) else {
+      fail("expected a not-ready error, got \{error}")
+    }
+    assert_true(elapsed_ms >= 2000, msg="elapsed \{elapsed_ms} ms")
+    assert_true(elapsed < 15000, msg="failed after \{elapsed} ms")
+  })
+}

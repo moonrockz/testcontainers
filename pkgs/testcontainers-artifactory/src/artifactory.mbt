@@ -232,9 +232,9 @@ pub fn database_request(
   network : @tc.NetworkName,
 ) -> @tc.ContainerRequest raise {
   @postgres.PostgresRequest()
-  .with_database(database_name)
-  .with_user(database_name)
-  .with_password(database_name)
+  .with_database(@tc.DatabaseName(database_name))
+  .with_user(@tc.DatabaseUser(database_name))
+  .with_password(@tc.DatabasePassword(database_name))
   .to_container_request()
   .with_network(network, aliases=[@tc.NetworkAlias(database_alias)])
 }

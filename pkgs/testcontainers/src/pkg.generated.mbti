@@ -52,6 +52,13 @@ pub(all) suberror ContainerPathError {
 }
 
 #derive(Eq, @debug.Debug)
+pub(all) suberror DatabaseSettingError {
+  EmptyDatabaseName
+  EmptyDatabaseUser
+  EmptyDatabasePassword
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) suberror DockerNotAvailable {
   NoEndpointFound(tried~ : Array[String])
   EngineDoesNotAnswer(endpoint~ : String, reason~ : String)
@@ -198,6 +205,24 @@ pub fn ContainerRequest::with_label_text(Self, String, String) -> Self raise Lab
 pub fn ContainerRequest::with_network(Self, NetworkName, aliases? : ArrayView[NetworkAlias]) -> Self
 pub fn ContainerRequest::with_pull_policy(Self, PullPolicy) -> Self
 pub fn ContainerRequest::with_wait(Self, WaitStrategy) -> Self
+
+#derive(Eq, @debug.Debug)
+type DatabaseName
+pub fn DatabaseName::DatabaseName(String) -> Self raise DatabaseSettingError
+pub fn DatabaseName::to_string(Self) -> String
+pub impl Show for DatabaseName
+
+#derive(Eq, @debug.Debug)
+type DatabasePassword
+pub fn DatabasePassword::DatabasePassword(String) -> Self raise DatabaseSettingError
+pub fn DatabasePassword::to_string(Self) -> String
+pub impl Show for DatabasePassword
+
+#derive(Eq, @debug.Debug)
+type DatabaseUser
+pub fn DatabaseUser::DatabaseUser(String) -> Self raise DatabaseSettingError
+pub fn DatabaseUser::to_string(Self) -> String
+pub impl Show for DatabaseUser
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Discovery {

@@ -31,7 +31,7 @@ pub let http_port : Int32
 
 pub let key_bytes : Int32
 
-pub fn login_body(String) -> Bytes
+pub fn login_body(AdminPassword) -> Bytes
 
 pub fn login_session(ArrayView[(String, String)]) -> LoginSession?
 
@@ -58,9 +58,15 @@ pub(all) suberror OpenArtifactSettingError {
   AdminPasswordTooShort(Int32)
   InvalidRepositoryName(String)
   WrongKeyBytes(Int32)
+  InvalidPort(Int32)
 }
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+type AdminPassword
+pub fn AdminPassword::AdminPassword(String) -> Self raise OpenArtifactSettingError
+pub fn AdminPassword::to_string(Self) -> String
+
 #derive(Eq, @debug.Debug)
 pub(all) struct LoginSession {
   session : String
@@ -69,27 +75,27 @@ pub(all) struct LoginSession {
 pub fn LoginSession::headers(Self) -> Array[(String, String)]
 
 #derive(Eq, @debug.Debug)
-pub(all) struct OpenArtifactConnection {
-  host : String
-  port : Int32
-  admin_user : String
-  admin_password : String
-  access_token : String
-  repositories : Array[String]
-}
+type OpenArtifactConnection
+pub fn OpenArtifactConnection::OpenArtifactConnection(String, Int32, AdminPassword, String, ArrayView[RepositoryName]) -> Self raise OpenArtifactSettingError
+pub fn OpenArtifactConnection::access_token(Self) -> String
+pub fn OpenArtifactConnection::admin_password(Self) -> AdminPassword
+pub fn OpenArtifactConnection::admin_user(Self) -> String
 pub fn OpenArtifactConnection::base_url(Self) -> String
-pub fn OpenArtifactConnection::repository_url(Self, String) -> String
-pub fn OpenArtifactConnection::repository_urls(Self) -> Array[(String, String)]
+pub fn OpenArtifactConnection::host(Self) -> String
+pub fn OpenArtifactConnection::port(Self) -> Int32
+pub fn OpenArtifactConnection::repositories(Self) -> ArrayView[RepositoryName]
+pub fn OpenArtifactConnection::repository_url(Self, RepositoryName) -> String
+pub fn OpenArtifactConnection::repository_urls(Self) -> Array[(RepositoryName, String)]
 
 #derive(Eq, @debug.Debug)
 type OpenArtifactRequest
 pub fn OpenArtifactRequest::OpenArtifactRequest() -> Self
-pub fn OpenArtifactRequest::admin_password(Self) -> String
+pub fn OpenArtifactRequest::admin_password(Self) -> AdminPassword
 pub fn OpenArtifactRequest::environment(Self, Bytes) -> Array[(String, String)] raise OpenArtifactSettingError
 pub fn OpenArtifactRequest::image(Self) -> @testcontainers.ImageReference
 pub fn OpenArtifactRequest::repositories(Self) -> ArrayView[(RepositoryName, RepositoryFormat)]
 pub fn OpenArtifactRequest::to_container_request(Self, @testcontainers.NetworkName, Bytes) -> @testcontainers.ContainerRequest raise
-pub fn OpenArtifactRequest::with_admin_password(Self, String) -> Self raise OpenArtifactSettingError
+pub fn OpenArtifactRequest::with_admin_password(Self, AdminPassword) -> Self
 pub fn OpenArtifactRequest::with_image(Self, @testcontainers.ImageReference) -> Self
 pub fn OpenArtifactRequest::with_repository(Self, RepositoryName, RepositoryFormat) -> Self
 

@@ -27,7 +27,9 @@ runs a temporary server without TCP, so the check passes only on the final serve
 ```mbt check
 ///|
 test "a request for the root user" {
-  let request = @mysql.MysqlRequest().with_user("root").with_password("secret")
+  let request = @mysql.MysqlRequest()
+    .with_user(@tc.DatabaseUser("root"))
+    .with_password(@tc.DatabasePassword("secret"))
   assert_eq(request.environment(), [
     ("MYSQL_DATABASE", "test"),
     ("MYSQL_ROOT_PASSWORD", "secret"),
@@ -58,5 +60,6 @@ async test "orders repository" {
 }
 ```
 
-Empty database names, users and passwords raise `MysqlSettingError`. Init scripts run in the database, in
+The database name, the user and the password are `@tc.DatabaseName`, `@tc.DatabaseUser` and
+`@tc.DatabasePassword` values, which are not empty; an empty value raises `@tc.DatabaseSettingError`. Init scripts run in the database, in
 the order that they are added.

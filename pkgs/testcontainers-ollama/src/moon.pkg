@@ -1,0 +1,11 @@
+import {
+  "moonrockz/testcontainers" @tc,
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/json",
+}
+
+import {
+  "moonrockz/testcontainers-ollama" @ollama,
+  "moonrockz/testcontainers" @tc,
+  "moonbitlang/core/encoding/utf8",
+} for "test"

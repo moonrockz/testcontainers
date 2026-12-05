@@ -246,11 +246,12 @@ pub fn ImageReference::name(self : ImageReference) -> String {
 }
 
 ///|
-/// The tag or, when there is no tag, the digest: the `tag` value of an image pull.
+/// The digest or, when there is no digest, the tag: the `tag` value of an image pull. A digest pins the
+/// image, so a reference with a tag and a digest pulls the digest; the tag can have moved.
 pub fn ImageReference::version(self : ImageReference) -> String {
   match (self.tag, self.digest) {
-    (Some(tag), _) => tag
-    (None, Some(digest)) => digest
+    (_, Some(digest)) => digest
+    (Some(tag), None) => tag
     (None, None) => "latest"
   }
 }

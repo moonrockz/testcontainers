@@ -115,18 +115,25 @@ async fn exchange(
       body?=request.body,
     ),
   )
+  // The response to a HEAD request has no body, even with a `Content-Length` header.
+  let head_request = request.verb is Head
   let received = @buffer.Buffer()
   while true {
     match connection.read() {
       Some(chunk) => {
         received.write_bytesview(chunk)
-        if @engine.decode_response(received.to_bytes())
+        if @engine.decode_response(received.to_bytes(), head_request~)
           is Complete(response, ..) {
           return response
         }
       }
       None =>
-        match @engine.decode_response(received.to_bytes(), at_eof=true) {
+        match
+          @engine.decode_response(
+            received.to_bytes(),
+            at_eof=true,
+            head_request~,
+          ) {
           Complete(response, ..) => return response
           NeedMore => raise @engine.TruncatedResponse
         }

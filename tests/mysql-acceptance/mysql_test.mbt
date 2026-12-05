@@ -84,8 +84,8 @@ async test "Default request" {
 async test "Root user" {
   in_session("Root user", session => {
     let request = @mysql.MysqlRequest()
-      .with_user("root")
-      .with_password("secret")
+      .with_user(@tc.DatabaseUser("root"))
+      .with_password(@tc.DatabasePassword("secret"))
     @mysql_runtime.with_mysql(session, request, mysql => {
       let result = mysql
         .container()

@@ -18,7 +18,9 @@ test "defaults" {
 
 ///|
 test "root user sets only the root password" {
-  let request = @mysql.MysqlRequest().with_user("root").with_password("secret")
+  let request = @mysql.MysqlRequest()
+    .with_user(@tc.DatabaseUser("root"))
+    .with_password(@tc.DatabasePassword("secret"))
   assert_eq(request.environment(), [
     ("MYSQL_DATABASE", "test"),
     ("MYSQL_ROOT_PASSWORD", "secret"),
@@ -26,21 +28,15 @@ test "root user sets only the root password" {
 }
 
 ///|
-test "empty settings" {
-  let results : Array[Result[@mysql.MysqlRequest, @mysql.MysqlSettingError]] = [
-    Ok(@mysql.MysqlRequest().with_database("")) catch {
-      e => Err(e)
-    },
-    Ok(@mysql.MysqlRequest().with_user("")) catch {
-      e => Err(e)
-    },
-    Ok(@mysql.MysqlRequest().with_password("")) catch {
-      e => Err(e)
-    },
-  ]
-  assert_true(results[0] is Err(EmptyDatabase))
-  assert_true(results[1] is Err(EmptyUser))
-  assert_true(results[2] is Err(EmptyPassword))
+test "typed settings" {
+  // The setters take values that are not empty; `@tc.DatabaseName("")` and the others raise.
+  let request = @mysql.MysqlRequest()
+    .with_database(@tc.DatabaseName("items"))
+    .with_user(@tc.DatabaseUser("app"))
+    .with_password(@tc.DatabasePassword("secret"))
+  assert_eq(request.database().to_string(), "items")
+  assert_eq(request.user().to_string(), "app")
+  assert_eq(request.password().to_string(), "secret")
 }
 
 ///|

@@ -160,3 +160,17 @@ test "extra request headers follow the fixed headers" {
     request, "GET /api HTTP/1.1\r\nHost: localhost:80\r\nUser-Agent: testcontainers-moonbit\r\nConnection: close\r\nCookie: a=1\r\nX-CSRF-Token: t\r\n\r\n",
   )
 }
+
+///|
+test "a HEAD response has no body" {
+  let data = b"HTTP/1.1 200 OK\r\nContent-Length: 1234\r\n\r\n"
+  guard @engine.decode_response(data, head_request=true)
+    is Complete(response, consumed~) else {
+    fail("expected a complete response")
+  }
+  assert_eq(response.status(), 200)
+  assert_eq(response.body().length(), 0)
+  assert_eq(consumed, data.length())
+  // Without the flag, the same bytes wait for the body.
+  assert_true(@engine.decode_response(data) is NeedMore)
+}

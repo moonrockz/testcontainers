@@ -41,9 +41,9 @@ pub async fn run(
   let connection = @mysql.MysqlConnection::{
     host: container.host(),
     port: container.mapped_port(@tc.ExposedPort(@mysql.mysql_port)),
-    database: request.database(),
-    user: request.user(),
-    password: request.password(),
+    database: request.database().to_string(),
+    user: request.user().to_string(),
+    password: request.password().to_string(),
   }
   { container, connection, }
 }

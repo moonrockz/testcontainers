@@ -24,6 +24,7 @@ let public_modules : Array[String] = [
   "moonrockz/testcontainers", "moonrockz/testcontainers-postgres", "moonrockz/testcontainers-mysql",
   "moonrockz/testcontainers-kafka", "moonrockz/testcontainers-s3", "moonrockz/testcontainers-nginx",
   "moonrockz/testcontainers-spark", "moonrockz/testcontainers-artifactory", "moonrockz/testcontainers-openartifact",
+  "moonrockz/testcontainers-ollama",
 ]
 
 ///|

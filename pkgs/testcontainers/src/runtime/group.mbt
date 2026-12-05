@@ -5,13 +5,29 @@
 pub struct ContainerGroup {
   priv network : Network
   priv containers : Array[Container]
+  /// Set when `stop` begins: the group starts no more containers.
+  priv mut closed : Bool
+  /// Set when `stop` removed all containers and the network.
   priv mut stopped : Bool
+}
+
+///|
+/// Raised by container group operations.
+#derive(Debug)
+pub(all) suberror GroupError {
+  /// The group is stopped or stopping, so it starts no more containers.
+  GroupStopped
 }
 
 ///|
 /// Creates the network of a new group in `session`.
 pub async fn ContainerGroup::create(session : Session) -> ContainerGroup {
-  { network: Network::create(session), containers: [], stopped: false, }
+  {
+    network: Network::create(session),
+    containers: [],
+    closed: false,
+    stopped: false,
+  }
 }
 
 ///|
@@ -31,12 +47,16 @@ pub fn ContainerGroup::containers(
 ///|
 /// Starts a container for `request` in the group. Give the request the network of the group, so the other
 /// containers reach it by its aliases. When the start fails, the group stops, so that no container or the
-/// network remains, and the error of the start reaches the caller.
+/// network remains, and the error of the start reaches the caller. Raises `GroupStopped`, and starts
+/// nothing, after `stop` began.
 pub async fn ContainerGroup::start(
   self : ContainerGroup,
   request : @tc.ContainerRequest,
   after_start? : async (Container) -> Unit,
 ) -> Container {
+  if self.closed {
+    raise GroupStopped
+  }
   errdefer @async.protect_from_cancel(() => self.stop() catch { _ => () })
   let container = Container::start(self.network.session, request, after_start?)
   self.containers.push(container)
@@ -45,12 +65,13 @@ pub async fn ContainerGroup::start(
 
 ///|
 /// Removes the containers in the reverse order of their start, and then the network. It removes all that it
-/// can, and then raises the first error. A second call does nothing.
+/// can, and then raises the first error. After a failed removal, a second call tries again; after a stop
+/// that removed all, a second call does nothing.
 pub async fn ContainerGroup::stop(self : ContainerGroup) -> Unit {
   if self.stopped {
     return
   }
-  self.stopped = true
+  self.closed = true
   let mut first_error : Error? = None
   for container in self.containers.rev_iter() {
     container.stop() catch {
@@ -63,6 +84,7 @@ pub async fn ContainerGroup::stop(self : ContainerGroup) -> Unit {
   if first_error is Some(error) {
     raise error
   }
+  self.stopped = true
 }
 
 ///|

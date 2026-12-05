@@ -111,7 +111,9 @@ async test "Ready after init" {
 ///|
 async test "Password with special characters" {
   in_session("Password with special characters", session => {
-    let request = @postgres.PostgresRequest().with_password("p@ss/word")
+    let request = @postgres.PostgresRequest().with_password(
+      @tc.DatabasePassword("p@ss/word"),
+    )
     @postgres_runtime.with_postgres(session, request, postgres => {
       let url = postgres.connection_url()
       assert_true(url.contains("p%40ss%2Fword"), msg=url)
