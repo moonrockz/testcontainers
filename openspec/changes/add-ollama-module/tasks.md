@@ -18,8 +18,8 @@ Beads: `testcontainers-lhs.2`
 
 Beads: `testcontainers-lhs.3`
 
-- [ ] 3.1 Add `run`, `with_ollama`, `OllamaContainer` and the pull steps after readiness, with the pull timeout and `PullTimedOut`, and the stop of the container on any error after the start (OLL-3); verify `moon check --deny-warn --target native` passes.
-- [ ] 3.2 Add `tests/ollama-acceptance/` with the two test models named in one place (TEST-1), and verify the scenarios Default request, Two models, URLs, OpenAI-compatible API, Model does not exist, Server exits during start, Image cannot be pulled, Invalid name and Scope ends with an error, plus a README test that checks the pinned tag and that both READMEs are the same.
+- [x] 3.1 Add `run`, `with_ollama`, `OllamaContainer` and the pull steps after readiness, with the pull timeout and `PullTimedOut`, and the stop of the container on any error after the start (OLL-3); verify `moon check --deny-warn --target native` passes.
+- [x] 3.2 Add `tests/ollama-acceptance/` with the two test models named in one place (TEST-1), and verify the scenarios Default request, Two models, URLs, OpenAI-compatible API, Model does not exist, Server exits during start, Image cannot be pulled, Invalid name and Scope ends with an error, plus a README test that checks the pinned tag and that both READMEs are the same.
 
 ## 4. Integration check
 
