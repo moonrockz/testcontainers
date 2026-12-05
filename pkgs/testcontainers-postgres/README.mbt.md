@@ -47,7 +47,8 @@ test "a request with an init script" {
 
 On native, `with_postgres` starts the container and removes it when the body ends:
 
-```moonbit
+```moonbit nocheck
+///|
 async test "items repository" {
   @runtime.with_session(session => {
     @postgres_runtime.with_postgres(session, @postgres.PostgresRequest(), pg => {

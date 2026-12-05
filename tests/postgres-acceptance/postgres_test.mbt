@@ -47,7 +47,18 @@ async test "README names the default image" {
       None,
       msg=path,
     )
-  }
+  } // The package README, which `mbt check` compiles, and the module README must stay the same.
+  let module_readme = @fs.open(
+    "../pkgs/testcontainers-postgres/README.mbt.md",
+    mode=ReadOnly,
+  )
+  defer module_readme.close()
+  let package_readme = @fs.open(
+    "../pkgs/testcontainers-postgres/src/README.mbt.md",
+    mode=ReadOnly,
+  )
+  defer package_readme.close()
+  assert_true(module_readme.read_all() == package_readme.read_all())
 }
 
 ///|

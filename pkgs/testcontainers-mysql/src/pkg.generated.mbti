@@ -1,12 +1,56 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "moonrockz/testcontainers-mysql"
 
+import {
+  "moonbitlang/core/debug",
+  "moonrockz/testcontainers",
+}
+
 // Values
+pub let default_image : String
+
+pub let init_folder : String
+
+pub fn init_script_name(Int32) -> String
+
+pub let mysql_port : Int32
+
 pub fn version() -> String
 
 // Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror MysqlSettingError {
+  EmptyDatabase
+  EmptyUser
+  EmptyPassword
+}
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct MysqlConnection {
+  host : String
+  port : Int32
+  database : String
+  user : String
+  password : String
+}
+pub fn MysqlConnection::url(Self) -> String
+
+#derive(Eq, @debug.Debug)
+type MysqlRequest
+pub fn MysqlRequest::MysqlRequest() -> Self
+pub fn MysqlRequest::database(Self) -> String
+pub fn MysqlRequest::environment(Self) -> Array[(String, String)]
+pub fn MysqlRequest::image(Self) -> @testcontainers.ImageReference
+pub fn MysqlRequest::init_scripts(Self) -> ArrayView[String]
+pub fn MysqlRequest::password(Self) -> String
+pub fn MysqlRequest::to_container_request(Self) -> @testcontainers.ContainerRequest raise
+pub fn MysqlRequest::user(Self) -> String
+pub fn MysqlRequest::with_database(Self, String) -> Self raise MysqlSettingError
+pub fn MysqlRequest::with_image(Self, @testcontainers.ImageReference) -> Self
+pub fn MysqlRequest::with_init_script(Self, String) -> Self
+pub fn MysqlRequest::with_password(Self, String) -> Self raise MysqlSettingError
+pub fn MysqlRequest::with_user(Self, String) -> Self raise MysqlSettingError
 
 // Type aliases
 

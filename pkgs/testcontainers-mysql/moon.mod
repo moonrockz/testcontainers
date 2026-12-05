@@ -12,4 +12,8 @@ keywords = [ "testcontainers", "mysql", "testing" ]
 
 readme = "README.mbt.md"
 
+import {
+  "moonrockz/testcontainers@0.0.0",
+}
+
 source = "src"

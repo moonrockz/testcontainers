@@ -75,9 +75,9 @@ Beads: `testcontainers-3td.9`
 
 Beads: `testcontainers-3td.10`
 
-- [ ] 10.1 Add `MysqlRequest`, the root-user rule, init scripts and `MysqlConnection`, pin the newest `mysql:8.4` patch tag, and verify unit tests on four targets.
-- [ ] 10.2 Add `run` and `with_mysql` and verify each scenario of modules/mysql in `tests/mysql-acceptance/`.
-- [ ] 10.3 Document the module and its image tag in its README and verify the examples compile.
+- [x] 10.1 Add `MysqlRequest`, the root-user rule, init scripts and `MysqlConnection`, pin the newest `mysql:8.4` patch tag, and verify unit tests on four targets.
+- [x] 10.2 Add `run` and `with_mysql` and verify each scenario of modules/mysql in `tests/mysql-acceptance/`.
+- [x] 10.3 Document the module and its image tag in its README and verify the examples compile.
 
 ## 11. S3 module
 
