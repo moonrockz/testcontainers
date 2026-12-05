@@ -12,6 +12,7 @@ import {
   "moonrockz/testcontainers-spark@0.0.0",
   "moonrockz/testcontainers-artifactory@0.0.0",
   "moonrockz/testcontainers-openartifact@0.0.0",
+  "moonrockz/testcontainers-ollama@0.0.0",
   "moonrockz/moonspec@0.13.0",
   "moonrockz/expect@0.8.0",
 }

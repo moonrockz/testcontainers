@@ -9,5 +9,6 @@ members = [
   "./pkgs/testcontainers-spark",
   "./pkgs/testcontainers-artifactory",
   "./pkgs/testcontainers-openartifact",
+  "./pkgs/testcontainers-ollama",
   "./tests",
 ]

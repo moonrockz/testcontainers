@@ -40,6 +40,7 @@ let version_files : Array[(String, String)] = [
   ("pkgs/testcontainers-spark/src/lib.mbt", version_head),
   ("pkgs/testcontainers-artifactory/src/lib.mbt", version_head),
   ("pkgs/testcontainers-openartifact/src/lib.mbt", version_head),
+  ("pkgs/testcontainers-ollama/src/lib.mbt", version_head),
 ]
 
 ///|
