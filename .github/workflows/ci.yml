@@ -100,7 +100,12 @@ jobs:
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - run: docker version
+      - name: Show disk space before the tests
+        run: mise run disk-space
       - run: mise run test:docker
+      - name: Show disk space after the tests
+        if: always()
+        run: mise run disk-space
       - name: Check that no test container or network is left
         run: |
           # Ryuk stops 10 seconds after its last connection closes.
