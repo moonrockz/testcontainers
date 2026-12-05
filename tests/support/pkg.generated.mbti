@@ -4,6 +4,8 @@ package "moonrockz/testcontainers-tests/support"
 // Values
 pub fn docker_required(String?) -> Bool
 
+pub fn readme_image_mismatch(String, String) -> String?
+
 pub fn skip_message(String) -> String
 
 // Errors

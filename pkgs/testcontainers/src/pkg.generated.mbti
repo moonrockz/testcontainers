@@ -24,6 +24,8 @@ pub fn discover_endpoint(DiscoveryInput) -> Discovery raise
 
 pub fn last_lines(String, Int32) -> Array[String]
 
+pub fn percent_encode(String) -> String
+
 pub fn property_value(String, String) -> String?
 
 pub let reserved_label_prefix : String

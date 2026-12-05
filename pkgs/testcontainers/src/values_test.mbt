@@ -294,3 +294,10 @@ test "health probe limits" {
   assert_eq(request.health_probe(), None)
   assert_eq(request.with_health_probe(probe).health_probe(), Some(probe))
 }
+
+///|
+test "percent encoding" {
+  assert_eq(@testcontainers.percent_encode("p@ss/word"), "p%40ss%2Fword")
+  assert_eq(@testcontainers.percent_encode("a-b_c.d~e"), "a-b_c.d~e")
+  assert_eq(@testcontainers.percent_encode("ü :"), "%C3%BC%20%3A")
+}

@@ -67,9 +67,9 @@ Beads: `testcontainers-3td.8`
 
 Beads: `testcontainers-3td.9`
 
-- [ ] 9.1 Add `PostgresRequest`, its settings types, init scripts and `PostgresConnection` with the percent-encoded URL, pin the newest `postgres:18` Alpine patch tag, and verify unit tests on four targets.
-- [ ] 9.2 Add `run` and `with_postgres` and verify each scenario of modules/postgres in `tests/postgres-acceptance/`.
-- [ ] 9.3 Document the module and its image tag in its README and verify the examples compile.
+- [x] 9.1 Add `PostgresRequest`, its settings types, init scripts and `PostgresConnection` with the percent-encoded URL, pin the newest `postgres:18` Alpine patch tag, and verify unit tests on four targets.
+- [x] 9.2 Add `run` and `with_postgres` and verify each scenario of modules/postgres in `tests/postgres-acceptance/`.
+- [x] 9.3 Document the module and its image tag in its README and verify the examples compile.
 
 ## 10. MySQL module
 
