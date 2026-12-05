@@ -11,23 +11,14 @@ pub let postgres_port : Int32 = 5432
 pub let init_folder : String = "/docker-entrypoint-initdb.d"
 
 ///|
-/// Raised when a PostgreSQL setting is not valid.
-#derive(Eq, Debug)
-pub(all) suberror PostgresSettingError {
-  EmptyDatabase
-  EmptyUser
-  EmptyPassword
-}
-
-///|
 /// A request for a PostgreSQL container. The defaults give the database `test`, the user `test` and the
 /// password `test`.
 #derive(Eq, Debug)
 struct PostgresRequest {
   image : @tc.ImageReference
-  database : String
-  user : String
-  password : String
+  database : @tc.DatabaseName
+  user : @tc.DatabaseUser
+  password : @tc.DatabasePassword
   init_scripts : Array[String]
   base : @tc.ContainerRequest?
 }
@@ -39,9 +30,15 @@ pub fn PostgresRequest::PostgresRequest() -> PostgresRequest {
     image: @tc.ImageReference(default_image) catch {
       _ => panic()
     },
-    database: "test",
-    user: "test",
-    password: "test",
+    database: @tc.DatabaseName("test") catch {
+      _ => panic()
+    },
+    user: @tc.DatabaseUser("test") catch {
+      _ => panic()
+    },
+    password: @tc.DatabasePassword("test") catch {
+      _ => panic()
+    },
     init_scripts: [],
     base: None,
   }
@@ -59,33 +56,24 @@ pub fn PostgresRequest::with_image(
 ///|
 pub fn PostgresRequest::with_database(
   self : PostgresRequest,
-  database : String,
-) -> PostgresRequest raise PostgresSettingError {
-  if database.is_empty() {
-    raise EmptyDatabase
-  }
+  database : @tc.DatabaseName,
+) -> PostgresRequest {
   { ..self, database, }
 }
 
 ///|
 pub fn PostgresRequest::with_user(
   self : PostgresRequest,
-  user : String,
-) -> PostgresRequest raise PostgresSettingError {
-  if user.is_empty() {
-    raise EmptyUser
-  }
+  user : @tc.DatabaseUser,
+) -> PostgresRequest {
   { ..self, user, }
 }
 
 ///|
 pub fn PostgresRequest::with_password(
   self : PostgresRequest,
-  password : String,
-) -> PostgresRequest raise PostgresSettingError {
-  if password.is_empty() {
-    raise EmptyPassword
-  }
+  password : @tc.DatabasePassword,
+) -> PostgresRequest {
   { ..self, password, }
 }
 
@@ -106,17 +94,19 @@ pub fn PostgresRequest::image(self : PostgresRequest) -> @tc.ImageReference {
 }
 
 ///|
-pub fn PostgresRequest::database(self : PostgresRequest) -> String {
+pub fn PostgresRequest::database(self : PostgresRequest) -> @tc.DatabaseName {
   self.database
 }
 
 ///|
-pub fn PostgresRequest::user(self : PostgresRequest) -> String {
+pub fn PostgresRequest::user(self : PostgresRequest) -> @tc.DatabaseUser {
   self.user
 }
 
 ///|
-pub fn PostgresRequest::password(self : PostgresRequest) -> String {
+pub fn PostgresRequest::password(
+  self : PostgresRequest,
+) -> @tc.DatabasePassword {
   self.password
 }
 
@@ -144,9 +134,9 @@ pub fn PostgresRequest::to_container_request(
   let port = @tc.ExposedPort(postgres_port)
   let mut request = @tc.ContainerRequest(self.image)
     .with_exposed_port(port)
-    .with_env_text("POSTGRES_DB", self.database)
-    .with_env_text("POSTGRES_USER", self.user)
-    .with_env_text("POSTGRES_PASSWORD", self.password)
+    .with_env_text("POSTGRES_DB", self.database.to_string())
+    .with_env_text("POSTGRES_USER", self.user.to_string())
+    .with_env_text("POSTGRES_PASSWORD", self.password.to_string())
   for i, sql in self.init_scripts {
     request = request.with_file(
       @tc.ContainerFile(
@@ -163,9 +153,9 @@ pub fn PostgresRequest::to_container_request(
           "-h",
           "127.0.0.1",
           "-U",
-          self.user,
+          self.user.to_string(),
           "-d",
-          self.database,
+          self.database.to_string(),
         ]),
       ),
       @tc.WaitStrategy::listening_port(port),

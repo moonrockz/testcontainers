@@ -11,23 +11,14 @@ pub let mysql_port : Int32 = 3306
 pub let init_folder : String = "/docker-entrypoint-initdb.d"
 
 ///|
-/// Raised when a MySQL setting is not valid.
-#derive(Eq, Debug)
-pub(all) suberror MysqlSettingError {
-  EmptyDatabase
-  EmptyUser
-  EmptyPassword
-}
-
-///|
 /// A request for a MySQL container. The defaults give the database `test`, the user `test` and the
 /// password `test`; the root password is the same password.
 #derive(Eq, Debug)
 struct MysqlRequest {
   image : @tc.ImageReference
-  database : String
-  user : String
-  password : String
+  database : @tc.DatabaseName
+  user : @tc.DatabaseUser
+  password : @tc.DatabasePassword
   init_scripts : Array[String]
 }
 
@@ -38,9 +29,15 @@ pub fn MysqlRequest::MysqlRequest() -> MysqlRequest {
     image: @tc.ImageReference(default_image) catch {
       _ => panic()
     },
-    database: "test",
-    user: "test",
-    password: "test",
+    database: @tc.DatabaseName("test") catch {
+      _ => panic()
+    },
+    user: @tc.DatabaseUser("test") catch {
+      _ => panic()
+    },
+    password: @tc.DatabasePassword("test") catch {
+      _ => panic()
+    },
     init_scripts: [],
   }
 }
@@ -56,11 +53,8 @@ pub fn MysqlRequest::with_image(
 ///|
 pub fn MysqlRequest::with_database(
   self : MysqlRequest,
-  database : String,
-) -> MysqlRequest raise MysqlSettingError {
-  if database.is_empty() {
-    raise EmptyDatabase
-  }
+  database : @tc.DatabaseName,
+) -> MysqlRequest {
   { ..self, database, }
 }
 
@@ -68,22 +62,16 @@ pub fn MysqlRequest::with_database(
 /// Sets the user. For `root`, the module sets only the root password.
 pub fn MysqlRequest::with_user(
   self : MysqlRequest,
-  user : String,
-) -> MysqlRequest raise MysqlSettingError {
-  if user.is_empty() {
-    raise EmptyUser
-  }
+  user : @tc.DatabaseUser,
+) -> MysqlRequest {
   { ..self, user, }
 }
 
 ///|
 pub fn MysqlRequest::with_password(
   self : MysqlRequest,
-  password : String,
-) -> MysqlRequest raise MysqlSettingError {
-  if password.is_empty() {
-    raise EmptyPassword
-  }
+  password : @tc.DatabasePassword,
+) -> MysqlRequest {
   { ..self, password, }
 }
 
@@ -105,17 +93,17 @@ pub fn MysqlRequest::image(self : MysqlRequest) -> @tc.ImageReference {
 }
 
 ///|
-pub fn MysqlRequest::database(self : MysqlRequest) -> String {
+pub fn MysqlRequest::database(self : MysqlRequest) -> @tc.DatabaseName {
   self.database
 }
 
 ///|
-pub fn MysqlRequest::user(self : MysqlRequest) -> String {
+pub fn MysqlRequest::user(self : MysqlRequest) -> @tc.DatabaseUser {
   self.user
 }
 
 ///|
-pub fn MysqlRequest::password(self : MysqlRequest) -> String {
+pub fn MysqlRequest::password(self : MysqlRequest) -> @tc.DatabasePassword {
   self.password
 }
 
@@ -137,14 +125,17 @@ pub fn init_script_name(index : Int32) -> String {
 pub fn MysqlRequest::environment(
   self : MysqlRequest,
 ) -> Array[(String, String)] {
-  if self.user == "root" {
-    [("MYSQL_DATABASE", self.database), ("MYSQL_ROOT_PASSWORD", self.password)]
+  if self.user.to_string() == "root" {
+    [
+      ("MYSQL_DATABASE", self.database.to_string()),
+      ("MYSQL_ROOT_PASSWORD", self.password.to_string()),
+    ]
   } else {
     [
-      ("MYSQL_DATABASE", self.database),
-      ("MYSQL_USER", self.user),
-      ("MYSQL_PASSWORD", self.password),
-      ("MYSQL_ROOT_PASSWORD", self.password),
+      ("MYSQL_DATABASE", self.database.to_string()),
+      ("MYSQL_USER", self.user.to_string()),
+      ("MYSQL_PASSWORD", self.password.to_string()),
+      ("MYSQL_ROOT_PASSWORD", self.password.to_string()),
     ]
   }
 }
@@ -176,8 +167,8 @@ pub fn MysqlRequest::to_container_request(
           "-h",
           "127.0.0.1",
           "-u",
-          self.user,
-          "-p\{self.password}",
+          self.user.to_string(),
+          "-p\{self.password.to_string()}",
           "-e",
           "SELECT 1",
         ]),

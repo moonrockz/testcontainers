@@ -2,9 +2,9 @@
 test "defaults" {
   let request = PostgresRequest()
   assert_eq(request.image().to_string(), default_image)
-  assert_eq(request.database(), "test")
-  assert_eq(request.user(), "test")
-  assert_eq(request.password(), "test")
+  assert_eq(request.database().to_string(), "test")
+  assert_eq(request.user().to_string(), "test")
+  assert_eq(request.password().to_string(), "test")
   let container = request.to_container_request()
   assert_eq(container.exposed_ports().to_owned().map(p => p.to_string()), [
     "5432/tcp",
@@ -20,25 +20,15 @@ test "defaults" {
 }
 
 ///|
-test "empty settings" {
-  let empty_password : Result[_, PostgresSettingError] = Ok(
-    PostgresRequest().with_password(""),
-  ) catch {
-    e => Err(e)
-  }
-  assert_eq(empty_password, Err(EmptyPassword))
-  let empty_user : Result[_, PostgresSettingError] = Ok(
-    PostgresRequest().with_user(""),
-  ) catch {
-    e => Err(e)
-  }
-  assert_eq(empty_user, Err(EmptyUser))
-  let empty_database : Result[_, PostgresSettingError] = Ok(
-    PostgresRequest().with_database(""),
-  ) catch {
-    e => Err(e)
-  }
-  assert_eq(empty_database, Err(EmptyDatabase))
+test "typed settings" {
+  // The setters take values that are not empty; `@tc.DatabaseName("")` and the others raise.
+  let request = PostgresRequest()
+    .with_database(@tc.DatabaseName("items"))
+    .with_user(@tc.DatabaseUser("app"))
+    .with_password(@tc.DatabasePassword("secret"))
+  assert_eq(request.database().to_string(), "items")
+  assert_eq(request.user().to_string(), "app")
+  assert_eq(request.password().to_string(), "secret")
 }
 
 ///|

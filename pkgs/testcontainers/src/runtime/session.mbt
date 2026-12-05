@@ -4,7 +4,7 @@
 pub struct Session {
   client : DockerClient
   id : String
-  labels : Array[(String, String)]
+  priv labels : Array[(String, String)]
   priv containers : Array[String]
   priv networks : Array[String]
   priv mut network_counter : Int32
@@ -72,6 +72,13 @@ pub fn Session::client(self : Session) -> DockerClient {
 /// The session identifier: 32 lower-case hexadecimal characters.
 pub fn Session::id(self : Session) -> String {
   self.id
+}
+
+///|
+/// The labels that the session puts on each container and network. The resource reaper removes the
+/// resources that have them.
+pub fn Session::labels(self : Session) -> ArrayView[(String, String)] {
+  self.labels
 }
 
 ///|

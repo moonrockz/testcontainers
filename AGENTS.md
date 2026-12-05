@@ -75,6 +75,10 @@ rules come before convenience, and the `code-reviewer` agents check them first.
 - Keep focused unit tests beside the package. Pure packages test on wasm, wasm-gc, js and native.
 - Write acceptance tests with `moonrockz/moonspec`, using Gherkin features and step definitions under
   `tests/<area>-acceptance/`. Exercise public APIs and keep scenario state local to each World.
+- Exception: moonspec steps are synchronous, and a scenario that starts containers needs async calls.
+  Write each such scenario as an `async test` named after the spec scenario, in a package marked
+  `// Needs a Docker Engine`, and keep its state local to the test. Use moonspec for the scenarios that
+  need no Docker Engine. The design of `add-core-and-first-modules` records this decision.
 - Use `moonrockz/expect` for assertions. Group independent assertions with `expect_all`.
 - Establish laws with property-based tests under `tests/<area>-laws/`, with explicit seeds, case counts
   and size limits.

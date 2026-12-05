@@ -30,7 +30,7 @@ pub fn decode_exec_inspect(HttpResponse) -> ExecInspect raise EngineError
 
 pub fn decode_id(HttpResponse, String) -> String raise EngineError
 
-pub fn decode_response(BytesView, at_eof? : Bool) -> DecodeResult raise HttpDecodeError
+pub fn decode_response(BytesView, at_eof? : Bool, head_request? : Bool) -> DecodeResult raise HttpDecodeError
 
 pub fn demultiplex(BytesView) -> StreamOutput raise FrameError
 
