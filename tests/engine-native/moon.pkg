@@ -1,0 +1,8 @@
+import {
+  "moonrockz/testcontainers/engine",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/process",
+} for "test"
+
+supported_targets = "native"

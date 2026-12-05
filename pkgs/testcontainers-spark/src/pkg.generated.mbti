@@ -1,12 +1,55 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "moonrockz/testcontainers-spark"
 
+import {
+  "moonbitlang/core/debug",
+  "moonrockz/testcontainers",
+}
+
 // Values
+pub let connect_port : Int32
+
+pub let default_image : String
+
+pub let start_script : String
+
+pub let started_log_line : String
+
+pub let ui_port : Int32
+
 pub fn version() -> String
 
 // Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror SparkConfigError {
+  InvalidConfigKey(String)
+}
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+type SparkConfKey
+pub fn SparkConfKey::SparkConfKey(String) -> Self raise SparkConfigError
+pub fn SparkConfKey::to_string(Self) -> String
+pub impl Show for SparkConfKey
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SparkConnection {
+  host : String
+  connect_port : Int32
+  ui_port : Int32
+}
+pub fn SparkConnection::connect_url(Self) -> String
+pub fn SparkConnection::ui_url(Self) -> String
+
+#derive(Eq, @debug.Debug)
+type SparkRequest
+pub fn SparkRequest::SparkRequest() -> Self
+pub fn SparkRequest::command(Self) -> Array[String]
+pub fn SparkRequest::config(Self) -> ArrayView[(SparkConfKey, String)]
+pub fn SparkRequest::image(Self) -> @testcontainers.ImageReference
+pub fn SparkRequest::to_container_request(Self) -> @testcontainers.ContainerRequest raise
+pub fn SparkRequest::with_config(Self, SparkConfKey, String) -> Self
+pub fn SparkRequest::with_image(Self, @testcontainers.ImageReference) -> Self
 
 // Type aliases
 

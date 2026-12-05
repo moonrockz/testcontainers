@@ -93,6 +93,6 @@ Beads epic `testcontainers-3td`. Each task group in `tasks.md` has a child task,
 - New packages in `moonrockz/testcontainers`: the root package (requests, wait strategies, connection
   values), `engine` (Engine API messages and the HTTP/1.1 codec, pure), and `runtime` (the transport and
   the Docker operations, native only).
-- New dependency: `moonbitlang/async` for sockets, file descriptors, timers and task groups in the
-  runtime package. A small C stub connects to a Unix socket.
+- New dependency: `moonbitlang/core/async` (part of the core library) for sockets, file descriptors,
+  timers and task groups in the runtime package. A small C stub connects to a Unix socket.
 - New unpublished workspace module `tests` and a CI job with Docker.

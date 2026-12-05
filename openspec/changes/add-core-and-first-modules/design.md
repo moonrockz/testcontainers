@@ -8,9 +8,11 @@ only a `version()` function. The specs of this change are under [specs/](specs/)
 Constraints that shape the design:
 
 - MoonBit has no Docker client. The Engine API is HTTP/1.1 with JSON over a Unix socket or TCP.
-- `moonbitlang/async` 0.22.11 has TCP sockets, timers, task groups and `raw_fd.RawFdStream`, which
-  gives async reads and writes on any file descriptor. It has no Unix-socket client, and its HTTP
-  client only opens TCP or TLS connections from a URL.
+- `moonbitlang/core/async`, which ships with the MoonBit core library (the runtime that moonspec 0.13.0
+  also uses), has TCP sockets, timers, task groups, processes and `raw_fd.RawFdStream`, which gives
+  async reads and writes on any file descriptor. It has no Unix-socket client, and its HTTP client
+  only opens TCP or TLS connections from a URL. The separate `moonbitlang/async` module is not used,
+  because two async runtimes cannot share one event loop.
 - The repository rules require pure library code on wasm, wasm-gc, js and native, with I/O in
   boundary packages only (AGENTS.md, Development style).
 - The behavior must match what users of the other Testcontainers languages expect: labels, Ryuk,
@@ -99,7 +101,7 @@ At the "endpoint found" step, the runtime opens a connection for each Engine API
 - `tcp://<host>:<port>`: `@socket.Tcp::connect_to_host`.
 
 Both give the same reader and writer, so the rest of the runtime does not know the endpoint kind.
-Alternative: wait for Unix-socket support in `moonbitlang/async`. That blocks the change on another
+Alternative: wait for Unix-socket support in `moonbitlang/core/async`. That blocks the change on another
 team. When it arrives, only the stub goes away.
 
 A failed connect becomes `DockerNotAvailable` with the endpoint and the OS error (core/docker-endpoint).
@@ -130,7 +132,7 @@ The request is a struct with private fields over immutable collections (`@immut/
 ### LIFE-1. Scoped use as the main API
 
 `with_session` and `with_container` (and each module's `with_<name>`) take an async body. They use a
-`moonbitlang/async` task group with a `defer` that stops and removes the resource, so cleanup runs on
+`moonbitlang/core/async` task group with a `defer` that stops and removes the resource, so cleanup runs on
 success, on error and on cancellation. `Session::start` and `Container::stop` also exist for callers
 that need a longer life, and Ryuk covers the case where they forget.
 
@@ -189,7 +191,7 @@ create and connects the others before start, because the create call accepts one
 | mysql | `mysql:8.4` | `Command(mysql -h 127.0.0.1 -u <user> -p<password> -e "SELECT 1")` and `ListeningPort(3306)` |
 | kafka | `apache/kafka:4.1.1` | `LogMessage("Kafka Server started")` |
 | s3 (`s3mock`) | `adobe/s3mock:4.x` | `Http(GET /, 9090, 200-299)` |
-| s3 (`rustfs`) | `rustfs/rustfs:1.x` | `Http(GET /health, 9000, 200-299)` |
+| s3 (`rustfs`) | `rustfs/rustfs:1.x` | `Http(GET /health/ready, 9000, 200-299)` |
 | nginx | `nginx:1.29-alpine` | `Http(GET /, 80, any status)` |
 | spark | `apache/spark:4.0.1` | `LogMessage("Spark Connect server started")` and `ListeningPort(15002)` |
 
@@ -224,7 +226,8 @@ module therefore offers two backends:
 - `s3mock` (default): built for tests, creates initial buckets from an environment variable, accepts
   any credentials. Testcontainers for Go has a module for it.
 - `rustfs`: an Apache-2.0 S3 server that checks credentials (`RUSTFS_ACCESS_KEY`,
-  `RUSTFS_SECRET_KEY`) and has `/health` on port 9000.
+  `RUSTFS_SECRET_KEY`) and has `/health/ready` on port 9000. `/health` succeeds before the S3 API
+  answers, so the module waits for `/health/ready`.
 
 The request is typestate: `S3MockRequest` has `with_initial_buckets` and `RustFsRequest` has
 `with_credentials`. Both convert to a `ContainerRequest`, and both give the same `S3Connection`.
@@ -251,10 +254,15 @@ the Spark UI, because MoonBit has no Spark Connect client.
 ### TEST-1. Tests with real Docker
 
 - Pure packages: unit tests beside the code, on four targets, in the normal `mise run test`.
-- `tests/` (`moonrockz/testcontainers-tests`, not published): `core-acceptance`, one
-  `<module>-acceptance` for each module, and `core-laws` for the parsers and the HTTP codec. The
-  acceptance packages are native only. When no Docker endpoint answers, each scenario reports
-  `skipped: Docker is not available` through moonspec, and the run does not count it as passed.
+- `tests/` (`moonrockz/testcontainers-tests`, not published): `core-laws` for the parsers,
+  `core-acceptance` for the scenarios that need no Docker Engine (moonspec feature files),
+  `core-docker-acceptance` and one `<module>-acceptance` for each module for the scenarios that need
+  one. The acceptance packages are native only.
+- moonspec steps are synchronous, and a Docker scenario needs async calls. So each Docker scenario is
+  an `async test` with the scenario name, and pure scenarios use moonspec feature files.
+- A package that needs Docker has the line `// Needs a Docker Engine` in its `moon.pkg`.
+  `mise run test` skips it and `mise run test:docker` runs it. When no Docker endpoint answers, a
+  Docker test prints `skipped: Docker is not available` and returns.
 - CI: a new job `docker` on `ubuntu-latest`, which has Docker, runs `mise run test:docker`. A
   variable `TESTCONTAINERS_REQUIRE_DOCKER=true` in CI turns a skip into a failure, so CI cannot pass
   without Docker.

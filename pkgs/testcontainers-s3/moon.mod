@@ -12,4 +12,8 @@ keywords = [ "testcontainers", "s3", "object-storage", "testing" ]
 
 readme = "README.mbt.md"
 
+import {
+  "moonrockz/testcontainers@0.0.0",
+}
+
 source = "src"

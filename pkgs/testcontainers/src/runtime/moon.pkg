@@ -1,0 +1,21 @@
+import {
+  "moonrockz/testcontainers" @tc,
+  "moonrockz/testcontainers/engine",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/async/raw_fd",
+  "moonbitlang/core/async/socket",
+  "moonbitlang/core/async/types",
+  "moonbitlang/core/buffer",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env",
+}
+
+// Native only: the runtime connects to a Unix socket through a C stub (stub.c), and moonbitlang/core/async
+// sockets, files and processes exist only on native.
+
+options(
+  "native-stub": [ "stub.c" ],
+)
+
+supported_targets = "native"

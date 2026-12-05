@@ -1,1 +1,8 @@
+import {
+  "moonrockz/testcontainers" @tc,
+}
 
+import {
+  "moonrockz/testcontainers-kafka" @kafka,
+  "moonrockz/testcontainers" @tc,
+} for "test"

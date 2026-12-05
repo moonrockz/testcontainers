@@ -1,0 +1,13 @@
+import {
+  "moonrockz/testcontainers" @tc,
+  "moonrockz/testcontainers/runtime",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/stdio",
+  "moonbitlang/core/encoding/utf8",
+}
+
+// A program for the reaper test: it starts a session and a container, prints the container identifier
+// and waits until a signal kills it. The runtime runs on native only.
+pkgtype(kind: "executable")
+
+supported_targets = "native"

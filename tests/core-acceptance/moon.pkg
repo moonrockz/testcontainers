@@ -1,0 +1,18 @@
+import {
+  "moonrockz/testcontainers" @tc,
+  "moonrockz/testcontainers/runtime",
+  "moonrockz/moonspec/async" @moonspec,
+  "moonrockz/expect",
+  "moonbitlang/core/async",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env",
+  "moonbitlang/core/async/stdio",
+} for "test"
+
+// Native only: the tests read feature files from disk, and stub.c makes a Unix socket file.
+
+options(
+  "native-stub": [ "stub.c" ],
+)
+
+supported_targets = "native"

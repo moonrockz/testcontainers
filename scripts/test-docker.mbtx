@@ -1,0 +1,82 @@
+----
+import {
+  "moonbitlang/async@0.22.11",
+  "moonbitlang/async@0.22.11/process",
+  "moonbitlang/async@0.22.11/fs",
+  "moonbitlang/async@0.22.11/stdio",
+  "moonbitlang/core/env",
+}
+----
+
+///|
+/// Run the test packages that start real containers, on the native target.
+///
+/// Usage: `mise run test:docker [-- <package path>...]`, or `moonx scripts/test-docker.mbtx`.
+/// With no path, it runs every package under `tests/` whose `moon.pkg` has the line
+/// `// Needs a Docker Engine`. Each test needs a Docker Engine. Set `TESTCONTAINERS_REQUIRE_DOCKER=true`
+/// to make a test fail, not skip, when no Docker Engine answers.
+
+///|
+let tests_dir : String = "tests"
+
+///|
+/// The marker line of a package that starts real containers. `scripts/test.mbtx` has the same text.
+let docker_marker : String = "// Needs a Docker Engine"
+
+///|
+/// Whether a package starts real containers, from the marker line in its moon.pkg.
+fn needs_docker(config : String) -> Bool {
+  config.split("\n").any(line => line.trim() == docker_marker)
+}
+
+///|
+/// The packages under `tests/` that need Docker, sorted by path.
+async fn docker_packages() -> Array[String] {
+  let found = []
+  let entries = @fs.readdir(tests_dir)
+  entries.sort()
+  for entry in entries {
+    // Files such as moon.mod and README.md are not packages.
+    guard @fs.kind("\{tests_dir}/\{entry}") is Directory else { continue }
+    let manifest = "\{tests_dir}/\{entry}/moon.pkg"
+    guard @fs.exists(manifest) else { continue }
+    if needs_docker(@fs.read_file(manifest).text()) {
+      found.push("\{tests_dir}/\{entry}")
+    }
+  }
+  found
+}
+
+///|
+async fn main {
+  let given = @env.args()[1:].to_owned()
+  let paths = if given.is_empty() { docker_packages() } else { given }
+  if paths.is_empty() {
+    println("No Docker test packages")
+    @env.exit(1)
+  }
+  let listed = paths.join(", ")
+  println("🐳 Testing with Docker: \{listed}")
+  let args = ["test"]
+  args.append(paths)
+  args.append(["--target", "native", "--no-parallelize"])
+  let code = @process.run(
+    "moon",
+    args,
+    stdout=@stdio.stdout,
+    stderr=@stdio.stderr,
+  )
+  if code != 0 {
+    println("❌ Docker tests failed")
+    @env.exit(if code > 0 { code } else { 1 })
+  }
+  println("✅ All Docker tests passed")
+}
+
+///|
+test "the Docker marker must be a whole line" {
+  assert_true(
+    needs_docker("// Needs a Docker Engine\nsupported_targets = \"native\""),
+  )
+  assert_false(needs_docker("// Needs a Docker Engine soon"))
+}

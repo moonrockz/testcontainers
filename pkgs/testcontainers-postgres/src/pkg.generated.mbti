@@ -1,12 +1,49 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "moonrockz/testcontainers-postgres"
 
+import {
+  "moonbitlang/core/debug",
+  "moonrockz/testcontainers",
+}
+
 // Values
+pub let default_image : String
+
+pub let init_folder : String
+
+pub fn init_script_name(Int32) -> String
+
+pub let postgres_port : Int32
+
 pub fn version() -> String
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct PostgresConnection {
+  host : String
+  port : Int32
+  database : String
+  user : String
+  password : String
+}
+pub fn PostgresConnection::url(Self) -> String
+
+#derive(Eq, @debug.Debug)
+type PostgresRequest
+pub fn PostgresRequest::PostgresRequest() -> Self
+pub fn PostgresRequest::database(Self) -> @testcontainers.DatabaseName
+pub fn PostgresRequest::image(Self) -> @testcontainers.ImageReference
+pub fn PostgresRequest::init_scripts(Self) -> ArrayView[String]
+pub fn PostgresRequest::password(Self) -> @testcontainers.DatabasePassword
+pub fn PostgresRequest::to_container_request(Self) -> @testcontainers.ContainerRequest raise
+pub fn PostgresRequest::user(Self) -> @testcontainers.DatabaseUser
+pub fn PostgresRequest::with_database(Self, @testcontainers.DatabaseName) -> Self
+pub fn PostgresRequest::with_image(Self, @testcontainers.ImageReference) -> Self
+pub fn PostgresRequest::with_init_script(Self, String) -> Self
+pub fn PostgresRequest::with_password(Self, @testcontainers.DatabasePassword) -> Self
+pub fn PostgresRequest::with_user(Self, @testcontainers.DatabaseUser) -> Self
 
 // Type aliases
 

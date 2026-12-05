@@ -1,1 +1,8 @@
+import {
+  "moonrockz/testcontainers" @tc,
+}
 
+import {
+  "moonrockz/testcontainers-spark" @spark,
+  "moonrockz/testcontainers" @tc,
+} for "test"

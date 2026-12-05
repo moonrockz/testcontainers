@@ -1,12 +1,61 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "moonrockz/testcontainers-kafka"
 
+import {
+  "moonbitlang/core/debug",
+  "moonrockz/testcontainers",
+}
+
 // Values
+pub fn advertised_listeners(String, Int32, @testcontainers.NetworkAlias?) -> String
+
+pub let controller_port : Int32
+
+pub let default_image : String
+
+pub let host_listener_port : Int32
+
+pub let network_listener_port : Int32
+
+pub fn node_settings() -> Array[(String, String)]
+
+pub let reserved_settings : Array[String]
+
+pub fn start_script(String, Int32, @testcontainers.NetworkAlias?) -> String
+
+pub let start_script_path : String
+
+pub let started_log_line : String
+
 pub fn version() -> String
 
+pub let wait_for_script_command : String
+
 // Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror KafkaSettingError {
+  NotKafkaSetting(String)
+  ReservedSetting(String)
+}
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct KafkaConnection {
+  bootstrap_servers : String
+  network_bootstrap_servers : String?
+}
+pub fn KafkaConnection::for_node(String, Int32, @testcontainers.NetworkAlias?) -> Self
+
+#derive(Eq, @debug.Debug)
+type KafkaRequest
+pub fn KafkaRequest::KafkaRequest() -> Self
+pub fn KafkaRequest::image(Self) -> @testcontainers.ImageReference
+pub fn KafkaRequest::network_alias(Self) -> @testcontainers.NetworkAlias?
+pub fn KafkaRequest::settings(Self) -> ArrayView[(String, String)]
+pub fn KafkaRequest::to_container_request(Self) -> @testcontainers.ContainerRequest raise
+pub fn KafkaRequest::with_image(Self, @testcontainers.ImageReference) -> Self
+pub fn KafkaRequest::with_network(Self, @testcontainers.NetworkName, @testcontainers.NetworkAlias) -> Self
+pub fn KafkaRequest::with_setting(Self, String, String) -> Self raise KafkaSettingError
 
 // Type aliases
 

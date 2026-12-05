@@ -16,6 +16,9 @@ import {
 ///
 /// `moon test <path>` tests only the package at exactly that path, not its
 /// sub-packages, so packages are discovered from `moon.work` recursively.
+///
+/// A package whose `moon.pkg` has the line `// Needs a Docker Engine` is skipped.
+/// `mise run test:docker` runs these packages.
 
 ///|
 let all_targets : Array[String] = ["wasm", "wasm-gc", "js", "native"]
@@ -54,11 +57,24 @@ fn supports(config : String, target : String) -> Bool {
 }
 
 ///|
+/// The marker line of a package that starts real containers.
+let docker_marker : String = "// Needs a Docker Engine"
+
+///|
+/// Whether a package starts real containers, from the marker line in its moon.pkg.
+fn needs_docker(config : String) -> Bool {
+  config.split("\n").any(line => line.trim() == docker_marker)
+}
+
+///|
 /// Find each package once, including newly added and internal packages.
 async fn packages(dir : String, target : String, out : Array[String]) -> Unit {
   let manifest = "\{dir}/moon.pkg"
-  if @fs.exists(manifest) && supports(@fs.read_file(manifest).text(), target) {
-    out.push(dir)
+  if @fs.exists(manifest) {
+    let config = @fs.read_file(manifest).text()
+    if supports(config, target) && !needs_docker(config) {
+      out.push(dir)
+    }
   }
   let entries = @fs.readdir(dir)
   entries.sort()
@@ -120,4 +136,15 @@ test "package target restrictions preserve native and wasm only" {
   assert_true(supports("supported_targets = \"native+wasm\"", "wasm"))
   assert_false(supports("supported_targets = \"native+wasm\"", "wasm-gc"))
   assert_true(supports("", "js"))
+}
+
+///|
+test "packages with the Docker marker are not tested by default" {
+  assert_true(
+    needs_docker(
+      "import {}\n\n// Needs a Docker Engine\nsupported_targets = \"native\"",
+    ),
+  )
+  assert_false(needs_docker("// Needs a Docker Engine later"))
+  assert_false(needs_docker(""))
 }

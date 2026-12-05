@@ -1,13 +1,91 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "moonrockz/testcontainers-s3"
 
+import {
+  "moonbitlang/core/debug",
+  "moonrockz/testcontainers",
+}
+
 // Values
+pub let default_access_key : String
+
+pub let default_rustfs_image : String
+
+pub let default_s3mock_image : String
+
+pub let default_secret_key : String
+
+pub let region : String
+
+pub let rustfs_port : Int32
+
+pub let s3mock_initial_buckets_variable : String
+
+pub let s3mock_port : Int32
+
 pub fn version() -> String
 
 // Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror BucketNameError {
+  InvalidBucketName(name~ : String, reason~ : String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) suberror CredentialError {
+  AccessKeyTooShort(Int32)
+  SecretKeyTooShort(Int32)
+}
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+type AccessKey
+pub fn AccessKey::AccessKey(String) -> Self raise CredentialError
+pub fn AccessKey::to_string(Self) -> String
+
+#derive(Eq, @debug.Debug)
+type BucketName
+pub fn BucketName::BucketName(String) -> Self raise BucketNameError
+pub fn BucketName::to_string(Self) -> String
+pub impl Show for BucketName
+
+#derive(Eq, @debug.Debug)
+type RustFsRequest
+pub fn RustFsRequest::RustFsRequest() -> Self
+pub fn RustFsRequest::with_credentials(Self, AccessKey, SecretKey) -> Self
+pub fn RustFsRequest::with_image(Self, @testcontainers.ImageReference) -> Self
+pub impl S3Request for RustFsRequest
+
+#derive(Eq, @debug.Debug)
+pub(all) struct S3Connection {
+  host : String
+  port : Int32
+  region : String
+  access_key : String
+  secret_key : String
+  path_style : Bool
+}
+pub fn S3Connection::endpoint_url(Self) -> String
+
+#derive(Eq, @debug.Debug)
+type S3MockRequest
+pub fn S3MockRequest::S3MockRequest() -> Self
+pub fn S3MockRequest::buckets(Self) -> ArrayView[BucketName]
+pub fn S3MockRequest::with_image(Self, @testcontainers.ImageReference) -> Self
+pub fn S3MockRequest::with_initial_buckets(Self, ArrayView[BucketName]) -> Self
+pub impl S3Request for S3MockRequest
+
+#derive(Eq, @debug.Debug)
+type SecretKey
+pub fn SecretKey::SecretKey(String) -> Self raise CredentialError
+pub fn SecretKey::to_string(Self) -> String
 
 // Type aliases
 
 // Traits
+pub(open) trait S3Request {
+  fn container_request(Self) -> @testcontainers.ContainerRequest raise
+  fn s3_port(Self) -> Int32
+  fn access_key(Self) -> String
+  fn secret_key(Self) -> String
+}
