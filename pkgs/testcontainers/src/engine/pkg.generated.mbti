@@ -1,0 +1,196 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonrockz/testcontainers/engine"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub let api_version : String
+
+pub fn archive_put(String, Bytes) -> EngineRequest
+
+pub fn check_pull_progress(HttpResponse, String) -> Unit raise EngineError
+
+pub fn container_create(CreateSpec) -> EngineRequest
+
+pub fn container_inspect(String) -> EngineRequest
+
+pub fn container_logs(String) -> EngineRequest
+
+pub fn container_remove(String) -> EngineRequest
+
+pub fn container_start(String) -> EngineRequest
+
+pub fn container_stop(String, Int32) -> EngineRequest
+
+pub fn decode_container_inspect(HttpResponse) -> ContainerInspect raise EngineError
+
+pub fn decode_exec_inspect(HttpResponse) -> ExecInspect raise EngineError
+
+pub fn decode_id(HttpResponse, String) -> String raise EngineError
+
+pub fn decode_response(BytesView, at_eof? : Bool) -> DecodeResult raise HttpDecodeError
+
+pub fn demultiplex(BytesView) -> StreamOutput raise FrameError
+
+pub fn encode_frame(StreamKind, BytesView) -> Bytes
+
+pub fn encode_request(HttpMethod, String, host? : String, headers? : ArrayView[(String, String)], body? : Bytes) -> Bytes
+
+pub fn error_message(HttpResponse) -> String
+
+pub fn exec_create(String, Array[String]) -> EngineRequest
+
+pub fn exec_inspect(String) -> EngineRequest
+
+pub fn exec_start(String) -> EngineRequest
+
+pub fn expect_status(HttpResponse, String, ArrayView[Int32]) -> Unit raise EngineError
+
+pub fn image_inspect(String) -> EngineRequest
+
+pub fn image_pull(String, String) -> EngineRequest
+
+pub fn network_connect(String, String, Array[String]) -> EngineRequest
+
+pub fn network_create(String, Array[(String, String)]) -> EngineRequest
+
+pub fn network_remove(String) -> EngineRequest
+
+pub fn ping() -> EngineRequest
+
+pub fn query_escape(String) -> String
+
+pub fn tar_archive(ArrayView[TarEntry]) -> Bytes raise TarError
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror EngineError {
+  EngineStatus(operation~ : String, status~ : Int32, message~ : String)
+  MalformedEngineResponse(operation~ : String, detail~ : String)
+  PullFailed(image~ : String, message~ : String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) suberror FrameError {
+  TruncatedFrame(offset~ : Int32)
+  UnknownStream(offset~ : Int32, stream~ : Int32)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) suberror HttpDecodeError {
+  MalformedStatusLine(String)
+  MalformedHeader(String)
+  MalformedChunk(String)
+  TruncatedResponse
+  MalformedContentLength(String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) suberror TarError {
+  InvalidTarPath(String)
+  TarPathTooLong(String)
+}
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct ContainerInspect {
+  id : String
+  name : String
+  status : String
+  running : Bool
+  exit_code : Int32
+  health : String?
+  ports : Array[(String, Array[PortBinding])]
+  networks : Array[(String, String)]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CreateSpec {
+  image : String
+  cmd : Array[String]?
+  entrypoint : Array[String]?
+  env : Array[String]
+  labels : Array[(String, String)]
+  exposed_ports : Array[String]
+  binds : Array[String]
+  privileged : Bool
+  network : EndpointSpec?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum DecodeResult {
+  Complete(HttpResponse, consumed~ : Int32)
+  NeedMore
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct EndpointSpec {
+  network : String
+  aliases : Array[String]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct EngineRequest {
+  verb : HttpMethod
+  target : String
+  body : Bytes?
+  content_type : String?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ExecInspect {
+  running : Bool
+  exit_code : Int32?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum HttpMethod {
+  Get
+  Post
+  Put
+  Delete
+  Head
+}
+pub fn HttpMethod::to_string(Self) -> String
+
+#derive(Eq, @debug.Debug)
+type HttpResponse
+pub fn HttpResponse::HttpResponse(Int32, ArrayView[(String, String)], Bytes) -> Self
+pub fn HttpResponse::body(Self) -> Bytes
+pub fn HttpResponse::header(Self, String) -> String?
+pub fn HttpResponse::status(Self) -> Int32
+pub fn HttpResponse::text(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PortBinding {
+  host_ip : String
+  host_port : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum StreamKind {
+  Stdin
+  Stdout
+  Stderr
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct StreamOutput {
+  stdout : Bytes
+  stderr : Bytes
+}
+pub fn StreamOutput::stderr_text(Self) -> String
+pub fn StreamOutput::stdout_text(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TarEntry {
+  path : String
+  mode : Int32
+  content : Bytes
+}
+
+// Type aliases
+
+// Traits

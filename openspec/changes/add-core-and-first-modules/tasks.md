@@ -20,9 +20,9 @@ Beads: `testcontainers-3td.2`
 
 Beads: `testcontainers-3td.3`
 
-- [ ] 3.1 Add the `engine` package with an incremental HTTP/1.1 response decoder (Content-Length and chunked bodies) and a request encoder, and verify fixture tests on four targets, including split reads at each byte position.
-- [ ] 3.2 Add the Docker stream frame decoder and the tar writer, and verify fixture tests on four targets, including a tar archive that `tar -t` lists in a native test.
-- [ ] 3.3 Add the JSON values and codecs for ping, image create progress, container create, inspect, exec create and inspect, network create, and error bodies, for Engine API v1.44, and verify decode tests with recorded Docker responses.
+- [x] 3.1 Add the `engine` package with an incremental HTTP/1.1 response decoder (Content-Length and chunked bodies) and a request encoder, and verify fixture tests on four targets, including split reads at each byte position.
+- [x] 3.2 Add the Docker stream frame decoder and the tar writer, and verify fixture tests on four targets, including a tar archive that `tar -t` lists in a native test.
+- [x] 3.3 Add the JSON values and codecs for ping, image create progress, container create, inspect, exec create and inspect, network create, and error bodies, for Engine API v1.44, and verify decode tests with recorded Docker responses.
 
 ## 4. Endpoint discovery and transport
 
