@@ -7,4 +7,5 @@ members = [
   "./pkgs/testcontainers-s3",
   "./pkgs/testcontainers-nginx",
   "./pkgs/testcontainers-spark",
+  "./tests",
 ]

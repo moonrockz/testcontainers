@@ -80,6 +80,10 @@ run = "moonx scripts/build.mbtx native --release"
 description = "Run tests for all workspace members (args: targets; default: wasm wasm-gc js native)"
 run = "moonx scripts/test.mbtx"
 
+[tasks."test:docker"]
+description = "Run the tests that start real containers, on native (needs a Docker Engine; args: package paths)"
+run = "moonx scripts/test-docker.mbtx"
+
 [tasks.format]
 description = "Format MoonBit code"
 run = "moonx scripts/format.mbtx"

@@ -4,7 +4,7 @@
 
 Beads: `testcontainers-3td.1`
 
-- [ ] 1.1 Add the unpublished module `tests` (`moonrockz/testcontainers-tests`) to `moon.work` with `moonrockz/moonspec` and `moonrockz/expect`, and verify `mise run validate:packages` passes.
+- [x] 1.1 Add the unpublished module `tests` (`moonrockz/testcontainers-tests`) to `moon.work` with `moonrockz/moonspec` and `moonrockz/expect`, and verify `mise run validate:packages` passes.
 - [ ] 1.2 Add the mise task `test:docker`, which runs the native acceptance packages under `tests/`, and the CI job `docker` on `ubuntu-latest` with `TESTCONTAINERS_REQUIRE_DOCKER=true`; add the job to `ci-ok` and verify the job runs on a pull request.
 
 ## 2. Domain types and container requests
