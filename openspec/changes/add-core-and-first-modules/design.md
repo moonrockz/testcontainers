@@ -191,7 +191,7 @@ create and connects the others before start, because the create call accepts one
 | mysql | `mysql:8.4` | `Command(mysql -h 127.0.0.1 -u <user> -p<password> -e "SELECT 1")` and `ListeningPort(3306)` |
 | kafka | `apache/kafka:4.1.1` | `LogMessage("Kafka Server started")` |
 | s3 (`s3mock`) | `adobe/s3mock:4.x` | `Http(GET /, 9090, 200-299)` |
-| s3 (`rustfs`) | `rustfs/rustfs:1.x` | `Http(GET /health, 9000, 200-299)` |
+| s3 (`rustfs`) | `rustfs/rustfs:1.x` | `Http(GET /health/ready, 9000, 200-299)` |
 | nginx | `nginx:1.29-alpine` | `Http(GET /, 80, any status)` |
 | spark | `apache/spark:4.0.1` | `LogMessage("Spark Connect server started")` and `ListeningPort(15002)` |
 
@@ -226,7 +226,8 @@ module therefore offers two backends:
 - `s3mock` (default): built for tests, creates initial buckets from an environment variable, accepts
   any credentials. Testcontainers for Go has a module for it.
 - `rustfs`: an Apache-2.0 S3 server that checks credentials (`RUSTFS_ACCESS_KEY`,
-  `RUSTFS_SECRET_KEY`) and has `/health` on port 9000.
+  `RUSTFS_SECRET_KEY`) and has `/health/ready` on port 9000. `/health` succeeds before the S3 API
+  answers, so the module waits for `/health/ready`.
 
 The request is typestate: `S3MockRequest` has `with_initial_buckets` and `RustFsRequest` has
 `with_credentials`. Both convert to a `ContainerRequest`, and both give the same `S3Connection`.

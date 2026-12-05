@@ -87,15 +87,12 @@ async test "RustFS checks credentials" {
       let health = @runtime.http_get(
         connection.host,
         connection.port,
-        "/health",
+        "/health/ready",
       )
       assert_eq(health.status(), 200)
       // A request without a signature is refused, so the server checks credentials.
       let unsigned = @runtime.http_get(connection.host, connection.port, "/")
-      assert_true(
-        unsigned.status() == 403 || unsigned.status() == 400,
-        msg="status \{unsigned.status()}",
-      )
+      assert_eq(unsigned.status(), 403, msg=unsigned.text())
     })
   })
 }

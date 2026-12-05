@@ -71,6 +71,10 @@ test "RustFS credentials" {
   ])
   assert_eq(@s3.S3Request::access_key(request), "tester")
   assert_eq(container.exposed_ports()[0].to_string(), "9000/tcp")
+  guard container.effective_wait().unwrap().checks() is [Http(path~, ..)] else {
+    fail("expected one HTTP check")
+  }
+  assert_eq(path.to_string(), "/health/ready")
 }
 
 ///|

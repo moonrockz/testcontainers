@@ -18,7 +18,8 @@ endpoint, the region and the credentials.
 MinIO stopped publishing free community images in October 2025, so the module does not use it.
 
 Initial buckets exist only on `S3MockRequest`: on RustFS they need signed S3 requests, which the module
-does not send. S3Mock is ready when `GET /` succeeds; RustFS is ready when `GET /health` succeeds.
+does not send. S3Mock is ready when `GET /` succeeds; RustFS is ready when `GET /health/ready` succeeds:
+`/health` succeeds before the S3 API can answer, and `/health/ready` waits for its storage and IAM.
 
 ## Connection
 

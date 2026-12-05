@@ -284,14 +284,15 @@ pub fn RustFsRequest::with_credentials(
 }
 
 ///|
-/// RustFS is ready when `GET /health` answers with a success status.
+/// RustFS is ready when `GET /health/ready` answers with a success status. `GET /health` succeeds before the
+/// S3 API can answer; `/health/ready` waits until the storage and IAM are ready.
 pub impl S3Request for RustFsRequest with fn container_request(self) {
   let port = @tc.ExposedPort(rustfs_port)
   @tc.ContainerRequest(self.image)
   .with_exposed_port(port)
   .with_env_text("RUSTFS_ACCESS_KEY", self.access_key.key)
   .with_env_text("RUSTFS_SECRET_KEY", self.secret_key.key)
-  .with_wait(@tc.WaitStrategy::http(@tc.HttpPath("/health"), port))
+  .with_wait(@tc.WaitStrategy::http(@tc.HttpPath("/health/ready"), port))
 }
 
 ///|
