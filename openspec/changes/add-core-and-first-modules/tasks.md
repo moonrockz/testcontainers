@@ -108,9 +108,9 @@ Beads: `testcontainers-3td.13`
 
 Beads: `testcontainers-3td.14`
 
-- [ ] 14.1 Add `SparkRequest`, `SparkConfKey` and `SparkConnection`, pin the newest `apache/spark` 4.x patch tag, and verify unit tests on four targets.
-- [ ] 14.2 Add `run` and `with_spark` and verify each scenario of modules/spark in `tests/spark-acceptance/` through the Spark UI REST API.
-- [ ] 14.3 Document the module and its image tag in its README and verify the examples compile.
+- [x] 14.1 Add `SparkRequest`, `SparkConfKey` and `SparkConnection`, pin the newest `apache/spark` 4.x patch tag, and verify unit tests on four targets.
+- [x] 14.2 Add `run` and `with_spark` and verify each scenario of modules/spark in `tests/spark-acceptance/` through the Spark UI REST API.
+- [x] 14.3 Document the module and its image tag in its README and verify the examples compile.
 
 ## 15. Integration check
 

@@ -1,0 +1,10 @@
+import {
+  "moonrockz/testcontainers" @tc,
+  "moonrockz/testcontainers/runtime" @tc_runtime,
+  "moonrockz/testcontainers-spark" @spark,
+  "moonbitlang/core/async",
+}
+
+// Native only: it starts containers through moonrockz/testcontainers/runtime.
+
+supported_targets = "native"

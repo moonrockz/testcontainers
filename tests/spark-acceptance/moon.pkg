@@ -1,0 +1,15 @@
+import {
+  "moonrockz/testcontainers/runtime",
+  "moonrockz/testcontainers-spark" @spark,
+  "moonrockz/testcontainers-spark/runtime" @spark_runtime,
+  "moonrockz/testcontainers-tests/docker-support" @docker,
+  "moonrockz/testcontainers-tests/support",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/json",
+} for "test"
+
+// Needs a Docker Engine
+
+supported_targets = "native"
