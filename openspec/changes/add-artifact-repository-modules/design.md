@@ -154,7 +154,11 @@ format impossible to write.
 ### TEST-1. Tests and CI cost
 
 `tests/openartifact-acceptance/` covers each scenario of `modules/openartifact`; the server starts in
-seconds. `tests/artifactory-acceptance/` starts one OSS and one JCR server and checks every scenario
+seconds. The server refuses only a duplicate repository name, which a request
+cannot hold, so no real server refuses a repository of a valid request. The scenario "Repository
+creation fails" is therefore verified in two parts: a unit test of the answer check (status 409 gives
+`RepositoryCreateFailed` with the name and the message), and the scenario "Server exits during start",
+which shows that a failed step after the group starts removes both containers and the network. `tests/artifactory-acceptance/` starts one OSS and one JCR server and checks every scenario
 on them in one test each, because each server costs minutes and gigabytes. The Docker CI job keeps
 its 45-minute limit; the two Artifactory starts add about 5 minutes there.
 

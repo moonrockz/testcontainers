@@ -29,10 +29,10 @@ Beads: `testcontainers-qdu.3`
 
 Beads: `testcontainers-qdu.4`
 
-- [ ] 4.1 Add `OpenArtifactRequest`, `RepositoryName`, `RepositoryFormat`, the admin password rule (at least 12 characters), the server environment (random keys from a given byte source), the readiness check, and `OpenArtifactConnection`; pin `openartifact:0.26.0` and verify unit tests on four targets for the name, password and URL scenarios.
-- [ ] 4.2 Add the pure parts of OA-2: cookie parsing from `Set-Cookie` headers, the login, repository and token request bodies, and the answer decoders; verify unit tests on four targets, including a refused repository creation.
-- [ ] 4.3 Add `run` and `with_openartifact` with the login, repository creation and token steps after readiness, and verify each scenario of modules/openartifact in `tests/openartifact-acceptance/`.
-- [ ] 4.4 Document the module, its images, the PostgreSQL container, the default admin password and the token in the README; verify the examples compile and a README test checks the pinned tags.
+- [x] 4.1 Add `OpenArtifactRequest`, `RepositoryName`, `RepositoryFormat`, the admin password rule (at least 12 characters), the server environment (random keys from a given byte source), the readiness check, and `OpenArtifactConnection`; pin `openartifact:0.26.0` and verify unit tests on four targets for the name, password and URL scenarios.
+- [x] 4.2 Add the pure parts of OA-2: cookie parsing from `Set-Cookie` headers, the login, repository and token request bodies, and the answer decoders; verify unit tests on four targets, including a refused repository creation.
+- [x] 4.3 Add `run` and `with_openartifact` with the login, repository creation and token steps after readiness, and verify each scenario of modules/openartifact in `tests/openartifact-acceptance/`.
+- [x] 4.4 Document the module, its images, the PostgreSQL container, the default admin password and the token in the README; verify the examples compile and a README test checks the pinned tags.
 
 ## 5. Integration check
 

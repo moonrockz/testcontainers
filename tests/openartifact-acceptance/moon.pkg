@@ -1,0 +1,18 @@
+import {
+  "moonrockz/testcontainers" @tc,
+  "moonrockz/testcontainers/runtime",
+  "moonrockz/testcontainers-openartifact" @openartifact,
+  "moonrockz/testcontainers-openartifact/runtime" @openartifact_runtime,
+  "moonrockz/testcontainers-tests/docker-support" @docker,
+  "moonrockz/testcontainers-tests/support",
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/json",
+  "moonrockz/testcontainers/engine",
+  "moonrockz/testcontainers-postgres" @postgres,
+} for "test"
+
+// Needs a Docker Engine
+
+supported_targets = "native"
