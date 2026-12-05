@@ -36,10 +36,10 @@ Beads: `testcontainers-3td.4`
 
 Beads: `testcontainers-3td.5`
 
-- [ ] 5.1 Add image pull with the pull policy, create with labels and ports, copy before start, start and inspect of mapped ports and host, and verify the "Start a container" scenarios in `tests/core-acceptance/`.
-- [ ] 5.2 Add exec, logs, copy into a running container, stop and remove, and the removed state, and verify the "Run a command", "Logs", "Copy files" and "Use after stop" scenarios.
-- [ ] 5.3 Add `with_container` with cleanup on success, error and cancellation, the start-failure cleanup with the failed step and last log lines, and the `after_start` hook, and verify the "Scoped use" and "Start failures" scenarios.
-- [ ] 5.4 Document the lifecycle in the core README and verify the examples compile.
+- [x] 5.1 Add image pull with the pull policy, create with labels and ports, copy before start, start and inspect of mapped ports and host, and verify the "Start a container" scenarios in `tests/core-acceptance/`.
+- [x] 5.2 Add exec, logs, copy into a running container, stop and remove, and the removed state, and verify the "Run a command", "Logs", "Copy files" and "Use after stop" scenarios.
+- [x] 5.3 Add `with_container` with cleanup on success, error and cancellation, the start-failure cleanup with the failed step and last log lines, and the `after_start` hook, and verify the "Scoped use" and "Start failures" scenarios.
+- [x] 5.4 Document the lifecycle in the core README and verify the examples compile.
 
 ## 6. Wait strategies
 

@@ -1,5 +1,6 @@
 import {
   "moonrockz/testcontainers" @tc,
+  "moonrockz/testcontainers/engine",
   "moonrockz/testcontainers/runtime",
   "moonrockz/testcontainers-tests/docker-support" @docker,
   "moonbitlang/core/async",
@@ -7,6 +8,7 @@ import {
   "moonbitlang/core/async/socket",
   "moonbitlang/core/async/types",
   "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env",
 } for "test"
 
 // Needs a Docker Engine

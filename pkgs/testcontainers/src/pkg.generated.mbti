@@ -6,6 +6,8 @@ import {
 }
 
 // Values
+pub let base_label : String
+
 pub fn container_host(Endpoint, (String) -> String?) -> String
 
 pub fn default_poll_interval() -> Duration
@@ -16,9 +18,17 @@ pub fn default_startup_timeout() -> Duration
 
 pub fn discover_endpoint(DiscoveryInput) -> Discovery raise
 
+pub fn last_lines(String, Int32) -> Array[String]
+
 pub fn property_value(String, String) -> String?
 
 pub let reserved_label_prefix : String
+
+pub fn session_id_from_bytes(BytesView) -> String raise SessionIdError
+
+pub let session_id_label : String
+
+pub fn session_labels(String) -> Array[(String, String)]
 
 pub fn version() -> String
 
@@ -95,6 +105,11 @@ pub(all) suberror PortError {
   PortOutOfRange(Int32)
   MalformedPort(String)
   UnknownProtocol(String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) suberror SessionIdError {
+  WrongRandomLength(Int32)
 }
 
 #derive(Eq, @debug.Debug)
