@@ -1,15 +1,15 @@
 # moonrockz/testcontainers
 
 [Testcontainers](https://testcontainers.com) for MoonBit: throwaway Docker containers for
-integration tests. A test starts a real PostgreSQL, MySQL, Kafka, S3-compatible store, NGINX or
-Spark in a container, waits until it is ready, uses it and removes it.
+integration tests. A test starts a real PostgreSQL, MySQL, Kafka, S3-compatible store, NGINX,
+Spark, Artifactory, OpenArtifact or Ollama in a container, waits until it is ready, uses it and
+removes it.
 
 ## Status
 
-**Pre-release (0.0.0, not published).** The core and the six container modules implement the OpenSpec
-change [`add-core-and-first-modules`](openspec/changes/add-core-and-first-modules/proposal.md). The
-change waits for review and a Linux CI run with Docker. The first release is 0.1.0. See
-[CONTEXT.md](CONTEXT.md) for the terms.
+**0.1.0** — the core library and nine container modules are implemented and tested against a real
+Docker Engine in Linux CI. See [CONTEXT.md](CONTEXT.md) for the terms and [CHANGELOG.md](CHANGELOG.md)
+for release notes.
 
 | Module | Path | Gives |
 | --- | --- | --- |

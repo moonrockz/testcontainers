@@ -122,8 +122,9 @@ and their output. Never stage it. Do not put working plans under `docs/`.
 
 - `pkgs/testcontainers` (`moonrockz/testcontainers`) is the core: container requests, wait
   strategies, the Docker Engine client, the resource reaper and the running container.
-- `pkgs/testcontainers-postgres`, `-mysql`, `-kafka`, `-s3`, `-nginx` and `-spark` are the container
-  modules. Each one imports the core and nothing from another container module.
+- `pkgs/testcontainers-postgres`, `-mysql`, `-kafka`, `-s3`, `-nginx`, `-spark`, `-artifactory`,
+  `-openartifact` and `-ollama` are the container modules. Each one imports the core (and
+  `-artifactory` and `-openartifact` also import `-postgres`).
 
 ## Releases
 
