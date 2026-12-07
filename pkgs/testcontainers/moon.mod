@@ -1,6 +1,6 @@
 name = "moonrockz/testcontainers"
 
-version = "0.0.0"
+version = "0.1.0"
 
 description = "Testcontainers for MoonBit: throwaway Docker containers for integration tests, with wait strategies and automatic cleanup"
 

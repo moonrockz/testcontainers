@@ -6,7 +6,8 @@ description: Prepare, validate, publish and troubleshoot moonrockz/testcontainer
 # Release manager
 
 Read AGENTS.md and README.md. This repository publishes the core library `moonrockz/testcontainers` and the container
-modules `moonrockz/testcontainers-postgres`, `-mysql`, `-kafka`, `-s3`, `-nginx` and `-spark` to mooncakes.io.
+modules `moonrockz/testcontainers-postgres`, `-mysql`, `-kafka`, `-s3`, `-nginx`, `-spark`, `-artifactory`,
+`-openartifact` and `-ollama` to mooncakes.io.
 Version 0.0.0 is an unpublished scaffold and must never be released.
 
 1. Check clean main, current CI and `mise run release:status`. Check which capabilities are ready.

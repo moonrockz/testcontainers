@@ -1,6 +1,6 @@
 name = "moonrockz/testcontainers-s3"
 
-version = "0.0.0"
+version = "0.1.0"
 
 description = "S3-compatible object storage module for Testcontainers for MoonBit"
 
@@ -13,7 +13,7 @@ keywords = [ "testcontainers", "s3", "object-storage", "testing" ]
 readme = "README.mbt.md"
 
 import {
-  "moonrockz/testcontainers@0.0.0",
+  "moonrockz/testcontainers@0.1.0",
 }
 
 source = "src"
